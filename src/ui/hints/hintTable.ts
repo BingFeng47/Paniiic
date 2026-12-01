@@ -10,7 +10,7 @@ export type HintTrigger =
   | { readonly type: 'event'; readonly event: 'connected' | 'adHatched' | 'packetDropped' | 'integrityCritical' }
   | { readonly type: 'adOpened'; readonly kind: 'clutter' | 'interrupter' }
   | { readonly type: 'canAfford' }
-  /** The first saw or flamethrower bought: the player now has a weapon to switch to. */
+  /** The first saw, flamethrower or machine gun bought: the player now has a weapon to switch to. */
   | { readonly type: 'weaponBought' };
 
 /** The kind of thing a Hint_Balloon's tail points at. */

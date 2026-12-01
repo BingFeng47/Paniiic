@@ -47,10 +47,12 @@ describe('commandForSlot', () => {
 });
 
 describe('slotForCode', () => {
-  it('reads Digit and Numpad 1–5, so Shift + 1 still maps to slot 1', () => {
+  it('reads Digit and Numpad 1–6, so Shift + 1 still maps to slot 1', () => {
     expect(slotForCode('Digit1')).toBe(1);
     expect(slotForCode('Numpad5')).toBe(5);
-    expect(slotForCode('Digit6')).toBeNull();
+    expect(slotForCode('Digit6')).toBe(6);
+    expect(slotForCode('Numpad6')).toBe(6);
+    expect(slotForCode('Digit7')).toBeNull();
     expect(slotForCode('KeyQ')).toBeNull();
     expect(slotForCode('')).toBeNull();
   });

@@ -2,22 +2,25 @@
 // the player asked for the upgrade (Shift, or the tray's upgrade button), to the one command to
 // send. The lane view's keys and the shop tray's clicks both go through here.
 //
-// - 1 / 2 / 3: equip the hammer / saw / flamethrower when owned; otherwise buy it (a bought
-//   weapon is equipped at once by the shop).
-// - Shift + 1 / 2 / 3: buy that slot's next item: the weapon, then its upgrade.
+// - 1 / 2 / 3 / 6: equip the hammer / saw / flamethrower / machine gun when owned; otherwise buy
+//   it (a bought weapon is equipped at once by the shop).
+// - Shift + 1 / 2 / 3 / 6: buy that slot's next item: the weapon, then its upgrade.
 // - 4 / 5: buy the pop-up blocker / surge protector.
 import type { EconomyCommand, EconomyState, ShopSlot, WeaponId } from '../game/economy';
 import { ownedWeapons } from '../game/economy';
 
-/** The weapon each of the first three slots holds. */
-export const SLOT_WEAPON: Readonly<Record<1 | 2 | 3, WeaponId>> = Object.freeze({
+export type WeaponSlot = 1 | 2 | 3 | 6;
+
+/** The weapon each weapon slot holds. */
+export const SLOT_WEAPON: Readonly<Record<WeaponSlot, WeaponId>> = Object.freeze({
   1: 'hammer',
   2: 'saw',
   3: 'flamethrower',
+  6: 'machineGun',
 });
 
-export function isWeaponSlot(slot: ShopSlot): slot is 1 | 2 | 3 {
-  return slot === 1 || slot === 2 || slot === 3;
+export function isWeaponSlot(slot: ShopSlot): slot is WeaponSlot {
+  return slot === 1 || slot === 2 || slot === 3 || slot === 6;
 }
 
 /** The command for pressing a slot. `upgrade` is Shift on the keyboard or the upgrade button. */
@@ -29,8 +32,8 @@ export function commandForSlot(slot: ShopSlot, e: EconomyState | undefined, upgr
   return { type: 'buy', slot };
 }
 
-/** Shop slot for a `KeyboardEvent.code` (`Digit1`–`Digit5`, `Numpad1`–`Numpad5`), else null. */
+/** Shop slot for a `KeyboardEvent.code` (`Digit1`–`Digit6`, `Numpad1`–`Numpad6`), else null. */
 export function slotForCode(code: string): ShopSlot | null {
-  const m = /^(?:Digit|Numpad)([1-5])$/.exec(code);
+  const m = /^(?:Digit|Numpad)([1-6])$/.exec(code);
   return m === null ? null : (Number(m[1]) as ShopSlot);
 }

@@ -2,13 +2,13 @@
 // timing. Pure data, no DOM. The canvas colours live only in ENTITY_LOOKS so every placeholder
 // and loading box takes its colour from this one table.
 
-import type { EnemyKind } from '../../game/laneTypes';
+import { MOB_KINDS, type EnemyKind } from '../../game/laneTypes';
 
 /** Mob animations are idle/walk/attack/hit/die; weapons use idle/use (see sprites.md). */
 export type AnimationName = 'idle' | 'walk' | 'attack' | 'hit' | 'die' | 'use';
 
 /** Folder names under `assets/sprites/` that the Lane_View asks for. */
-export type SpriteEntity = EnemyKind | 'hammer' | 'saw' | 'flamethrower' | 'modem' | 'manhole' | 'drop';
+export type SpriteEntity = EnemyKind | 'hammer' | 'saw' | 'flamethrower' | 'machineGun' | 'modem' | 'manhole' | 'drop';
 
 export interface EntityLook {
   /** Placeholder and loading box colour. */
@@ -45,10 +45,24 @@ export const ENTITY_LOOKS: Readonly<Record<SpriteEntity, EntityLook>> = Object.f
   hammer: look('#8b5a2b', 40, 40, ['idle', 'use']),
   saw: look('#c0c4c8', 48, 40, ['idle', 'use']),
   flamethrower: look('#c8452a', 56, 36, ['idle', 'use']),
+  machineGun: look('#3d4a3a', 64, 28, ['idle', 'use']),
   drop: look('#29d3ff', 20, 20, ['idle']),
   modem: look('#d8cfb4', 96, 64, ['idle', 'hit']),
   manhole: look('#4a4a4a', 88, 24, ['idle', 'attack']),
 });
+
+/**
+ * Zombie sprites are drawn this many times their Hit_Box height, so the art reads bigger on the
+ * lane. Look only: the Hit_Box (what a click or weapon can hit) keeps its balance size.
+ */
+export const MOB_DRAW_SCALE = 1.5;
+
+const MOBS: ReadonlySet<SpriteEntity> = new Set<SpriteEntity>(MOB_KINDS);
+
+/** Draw size multiplier for an entity: MOB_DRAW_SCALE for the five Mobs, 1 for everything else. */
+export function drawScale(entity: SpriteEntity): number {
+  return MOBS.has(entity) ? MOB_DRAW_SCALE : 1;
+}
 
 /** Frames per second of each animation. */
 export const ANIMATION_FPS: Readonly<Record<AnimationName, number>> = Object.freeze({

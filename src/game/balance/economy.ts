@@ -13,6 +13,8 @@ export const SHOP_ITEMS = [
   'bigTank',
   'blocker',
   'surge',
+  'machineGun',
+  'cal50',
 ] as const;
 export type ShopItem = (typeof SHOP_ITEMS)[number];
 
@@ -63,6 +65,14 @@ export interface EconomyBalance {
   readonly comboBonusKb: number;
   /** Share of flame and burn damage the boss takes, in [0, 1]. The flamer is a crowd weapon. */
   readonly bossFlameFactor: number;
+  /** Machine-gun bullets per second, > 0 and at most one per Tick. */
+  readonly gunFireRate: number;
+  /** Damage per machine-gun bullet, > 0. */
+  readonly gunDamage: number;
+  /** .50 cal upgrade multiplier on gunDamage, >= 1: the heavy machine gun. */
+  readonly cal50Factor: number;
+  /** Multiplier on bullet damage against the boss, >= 1. The machine gun is the boss weapon. */
+  readonly bossGunFactor: number;
 }
 
 type ScalarKey = Exclude<keyof EconomyBalance, 'prices'>;
@@ -81,6 +91,8 @@ export const DEFAULT_ECONOMY_BALANCE: EconomyBalance = deepFreeze({
     bigTank: 60,
     blocker: 40,
     surge: 50,
+    machineGun: 150,
+    cal50: 60,
   },
   packetLifetimeSeconds: 3,
   pickupRadius: 28,
@@ -104,6 +116,10 @@ export const DEFAULT_ECONOMY_BALANCE: EconomyBalance = deepFreeze({
   comboStart: 3,
   comboBonusKb: 1,
   bossFlameFactor: 0.25,
+  gunFireRate: 10, // one bullet every 6 Ticks
+  gunDamage: 1, // 10 per second, 15 on the boss; with the .50 cal 20 and 30
+  cal50Factor: 2,
+  bossGunFactor: 1.5,
 } satisfies EconomyBalance);
 
 /** Thrown when an economy balance config is invalid. `problems` lists every problem found. */
@@ -136,6 +152,10 @@ const AT_LEAST_ONE_TICK: Rule = {
   text: `at least 1 tick after Math.round(seconds × ${TICK_RATE})`,
 };
 const SHARE: Rule = { test: (v) => v >= 0 && v <= 1, text: 'in [0, 1]' };
+const FIRE_RATE: Rule = {
+  test: (v) => v > 0 && v <= TICK_RATE,
+  text: `in (0, ${TICK_RATE}] (at most one bullet per tick)`,
+};
 const HALF_ANGLE: Rule = { test: (v) => v > 0 && v < 90, text: 'in (0, 90)' };
 
 const SCALAR_RULES: Readonly<Record<ScalarKey, Rule>> = {
@@ -161,6 +181,10 @@ const SCALAR_RULES: Readonly<Record<ScalarKey, Rule>> = {
   comboStart: INT_AT_LEAST_TWO,
   comboBonusKb: INT_NON_NEGATIVE,
   bossFlameFactor: SHARE,
+  gunFireRate: FIRE_RATE,
+  gunDamage: POSITIVE,
+  cal50Factor: AT_LEAST_ONE,
+  bossGunFactor: AT_LEAST_ONE,
 };
 const SCALAR_KEYS = Object.keys(SCALAR_RULES) as ScalarKey[];
 

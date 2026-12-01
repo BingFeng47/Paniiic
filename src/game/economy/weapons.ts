@@ -98,6 +98,33 @@ export const weaponSystem: System = (draft, ctx) => {
     e = { ...e, sawTarget: null, sawCarry: 0 };
   }
 
+  // Machine gun: while held, one bullet every 1 / gunFireRate seconds at the Enemy under the
+  // pointer (Hit_Priority, like the saw). The first bullet of a burst fires on the press; the
+  // rate limit carries over a release, so tapping is never faster than holding.
+  if (e.active === 'machineGun' && down) {
+    if (ctx.tick >= e.gunReadyTick) {
+      const target = hitTest(lane, pointer.x, pointer.y);
+      const gunReadyTick = ctx.tick + Math.max(1, Math.round(TICK_RATE / b.gunFireRate));
+      const heavy = e.owned.includes('cal50');
+      if (target === null) {
+        e = { ...e, gunReadyTick, gunTarget: null, gunCarry: 0 };
+        ctx.emit({ type: 'gunFired', x: pointer.x, y: pointer.y, hit: null, heavy });
+      } else {
+        const carry = target.id === e.gunTarget ? e.gunCarry : 0;
+        const cal = heavy ? b.cal50Factor : 1;
+        const boss = target.kind === 'boss' ? b.bossGunFactor : 1;
+        const total = carry + b.gunDamage * cal * boss;
+        const whole = Math.floor(total + EPSILON);
+        ctx.emit({ type: 'gunFired', x: pointer.x, y: pointer.y, hit: target.id, heavy });
+        if (whole > 0) damageEnemy(lane, ctx, target.id, whole);
+        e = alive(lane, target.id)
+          ? { ...e, gunReadyTick, gunTarget: target.id, gunCarry: Math.max(0, total - whole) }
+          : { ...e, gunReadyTick, gunTarget: null, gunCarry: 0 };
+      }
+    }
+  } else if (e.gunTarget !== null || e.gunCarry !== 0) {
+    e = { ...e, gunTarget: null, gunCarry: 0 };
+  }
   // Flamethrower: latch release, firing, fuel (Req 8.1, 8.3, 8.5).
   let latched = e.flameLatched && down;
   const firing = e.active === 'flamethrower' && down && e.fuel > 0 && !latched;

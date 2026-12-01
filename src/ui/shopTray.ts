@@ -1,10 +1,10 @@
-// Lane_HUD shop tray (Req 11, 4.6, 8.6): KB counter, five shop slots, the weapon in the hand,
+// Lane_HUD shop tray (Req 11, 4.6, 8.6): KB counter, six shop slots, the weapon in the hand,
 // fuel gauge, blocker and surge time left. Reads state only; clicks send commands.
 //
 // Each slot shows its key as a boxed key cap on the first line, apart from the price on the
 // second line, so "1" and "30 KB" never read as "130 KB" (playtest 25 Nov).
 //
-// - Slots 1–3 are weapons. The main button equips the weapon when owned, else buys it. Below it
+// - Slots 1–3 and 6 are weapons. The main button equips the weapon when owned, else buys it. Below it
 //   a separate upgrade button buys the weapon's upgrade (Shift + key on the keyboard). The
 //   upgrade button shows only once the weapon is owned.
 // - Slots 4–5 are one-use items: one button that buys.
@@ -23,18 +23,19 @@ import {
 } from '../game/economy';
 import { TICK_RATE, type GameState } from '../game/types';
 import { ECONOMY_COPY, kbText } from './economyCopy';
-import { commandForSlot, isWeaponSlot, SLOT_WEAPON } from './weaponControls';
+import { commandForSlot, isWeaponSlot, SLOT_WEAPON, type WeaponSlot } from './weaponControls';
 
 export type TraySender = (command: EconomyCommand) => void;
 /** Kept for callers that only buy. */
 export type BuySender = TraySender;
 
-const SLOTS: readonly ShopSlot[] = [1, 2, 3, 4, 5];
+const SLOTS: readonly ShopSlot[] = [1, 2, 3, 4, 5, 6];
 const STATUS_CLASSES: readonly SlotStatus[] = ['affordable', 'tooExpensive', 'owned', 'held', 'cooldown'];
-const UPGRADE_OF: Readonly<Record<1 | 2 | 3, 'heavyHead' | 'highRpm' | 'bigTank'>> = {
+const UPGRADE_OF: Readonly<Record<WeaponSlot, 'heavyHead' | 'highRpm' | 'bigTank' | 'cal50'>> = {
   1: 'heavyHead',
   2: 'highRpm',
   3: 'bigTank',
+  6: 'cal50',
 };
 
 export interface UpgradeView {
@@ -46,7 +47,7 @@ export interface UpgradeView {
 }
 
 export interface SlotView {
-  /** Key cap text, "1".."5". */
+  /** Key cap text, "1".."6". */
   readonly key: string;
   readonly name: string;
   /** Second line: a price, "IN HAND" or "READY". */
@@ -203,7 +204,7 @@ export function createShopTray(send: TraySender): ShopTray {
     const slotEl = target?.closest<HTMLElement>('.shop-slot');
     if (!slotEl || !el.contains(slotEl)) return;
     const slot = Number(slotEl.dataset.slot);
-    if (!(slot >= 1 && slot <= 5)) return;
+    if (!(slot >= 1 && slot <= 6)) return;
     const upgrade = (target?.closest('.shop-slot-upgrade') ?? null) !== null;
     send(commandForSlot(slot as ShopSlot, economy, upgrade));
   };

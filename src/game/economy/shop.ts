@@ -17,7 +17,7 @@ export interface ShopResult {
   readonly events: readonly EconomyEventBody[];
 }
 
-const WEAPON_ORDER: readonly WeaponId[] = ['hammer', 'saw', 'flamethrower'];
+const WEAPON_ORDER: readonly WeaponId[] = ['hammer', 'saw', 'flamethrower', 'machineGun'];
 
 /** Starting economy: empty wallet, hammer active, nothing owned. */
 export function createEconomyState(balance: EconomyBalance = DEFAULT_ECONOMY_BALANCE): EconomyState {
@@ -38,6 +38,9 @@ export function createEconomyState(balance: EconomyBalance = DEFAULT_ECONOMY_BAL
     flameLatched: false,
     flameCarry: {},
     burns: [],
+    gunReadyTick: 0,
+    gunTarget: null,
+    gunCarry: 0,
     blockerUntilTick: null,
     surgeHeld: false,
     surgeUntilTick: null,
@@ -68,6 +71,8 @@ export function nextItem(slot: ShopSlot, e: EconomyState): ItemId | null {
       return 'blocker';
     case 5:
       return 'surge';
+    case 6:
+      return !has('machineGun') ? 'machineGun' : has('cal50') ? null : 'cal50';
   }
 }
 
@@ -115,8 +120,8 @@ export function buy(e: EconomyState, slot: ShopSlot, tick: number): ShopResult {
     next = { ...next, surgeHeld: true, surgeReadyTick: tick + secondsToTicks(e.balance.surgeCooldownSeconds) };
   } else {
     next = { ...next, owned: [...e.owned, item] };
-    if (item === 'saw' || item === 'flamethrower') {
-      next = { ...next, active: item, sawTarget: null, sawCarry: 0 };
+    if (item === 'saw' || item === 'flamethrower' || item === 'machineGun') {
+      next = { ...next, active: item, sawTarget: null, sawCarry: 0, gunTarget: null, gunCarry: 0 };
       if (item === 'flamethrower') next = { ...next, fuel: maxFuel(next), flameLatched: false };
       events.push({ type: 'weaponSwitched', weapon: item });
     }

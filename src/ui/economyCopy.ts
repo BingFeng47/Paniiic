@@ -18,20 +18,22 @@ export const ECONOMY_COPY = {
     bigTank: 'BIG TANK',
     blocker: 'POPUP BLOCK',
     surge: 'SURGE PROT.',
+    machineGun: 'M-GUN',
+    cal50: '.50 CAL HMG',
   } satisfies Record<ItemId, string>,
   /** Slot names once everything in them is owned. */
-  ownedSlotNames: { 1: 'HAMMER+', 2: 'E-SAW+', 3: 'FLAMER+' } as const,
+  ownedSlotNames: { 1: 'HAMMER+', 2: 'E-SAW+', 3: 'FLAMER+', 6: 'M-GUN+' } as const,
   /** Weapon slot second line: the weapon in the hand, or an owned one a key press away. */
   inHand: 'IN HAND',
   stowed: 'READY',
   /** Short upgrade names for the weapon slot's upgrade button, after "UPG " and before the price. */
-  upgrades: { heavyHead: 'HEAVY', highRpm: 'HI-RPM', bigTank: 'BIG TANK' } as const,
+  upgrades: { heavyHead: 'HEAVY', highRpm: 'HI-RPM', bigTank: 'BIG TANK', cal50: '.50 CAL' } as const,
   upgradeMark: 'UPG ',
   /** Upgrade button tooltip: how to buy it from the keyboard. */
   upgradeTitle: (key: number): string => `Shift+${key} buys the upgrade`,
   /** Weapon button tooltip. */
   weaponTitle: (key: number): string => `${key} switches to this weapon`,
-  weapons: { hammer: 'HAMMER', saw: 'E-SAW', flamethrower: 'FLAMER' } satisfies Record<WeaponId, string>,
+  weapons: { hammer: 'HAMMER', saw: 'E-SAW', flamethrower: 'FLAMER', machineGun: 'M-GUN' } satisfies Record<WeaponId, string>,
   status: {
     affordable: 'READY',
     tooExpensive: 'NO KB',

@@ -10,7 +10,7 @@ export interface DueHint {
   readonly anchor: Anchor;
 }
 
-const SLOTS: readonly ShopSlot[] = [1, 2, 3, 4, 5];
+const SLOTS: readonly ShopSlot[] = [1, 2, 3, 4, 5, 6];
 
 /** True when the Wallet covers the cheapest Shop_Slot's next item. */
 export function canAffordAny(state: GameState): boolean {
@@ -39,7 +39,7 @@ function match(row: HintRow, prev: GameState | null, state: GameState, events: r
     case 'canAfford':
       return canAffordAny(state) ? { kind: 'shop' } : null;
     case 'weaponBought':
-      return events.some((e) => e.type === 'itemBought' && (e.item === 'saw' || e.item === 'flamethrower'))
+      return events.some((e) => e.type === 'itemBought' && (e.item === 'saw' || e.item === 'flamethrower' || e.item === 'machineGun'))
         ? { kind: 'shop' }
         : null;
   }

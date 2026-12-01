@@ -4,10 +4,11 @@
 import type { EconomyBalance } from '../balance/economy';
 import type { EnemyKind } from '../laneTypes';
 
-export type WeaponId = 'hammer' | 'saw' | 'flamethrower';
+export type WeaponId = 'hammer' | 'saw' | 'flamethrower' | 'machineGun';
 export type ItemId =
-  | 'heavyHead' | 'saw' | 'highRpm' | 'flamethrower' | 'bigTank' | 'blocker' | 'surge';
-export type ShopSlot = 1 | 2 | 3 | 4 | 5;
+  | 'heavyHead' | 'saw' | 'highRpm' | 'flamethrower' | 'bigTank' | 'blocker' | 'surge' | 'machineGun' | 'cal50';
+/** 1–3 and 6 are weapons, 4–5 one-use items. The machine gun took 6 so the older keys keep their meaning. */
+export type ShopSlot = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface Packet {
   readonly id: number;
@@ -49,6 +50,12 @@ export interface EconomyState {
   /** Enemy id → fractional flame damage. */
   readonly flameCarry: Readonly<Record<string, number>>;
   readonly burns: readonly Burn[];
+  /** First Tick the machine gun may fire its next bullet. */
+  readonly gunReadyTick: number;
+  /** Enemy the last bullet hit, for carrying fractional damage. */
+  readonly gunTarget: number | null;
+  /** Fractional bullet damage carried on gunTarget. */
+  readonly gunCarry: number;
   readonly blockerUntilTick: number | null;
   readonly surgeHeld: boolean;
   readonly surgeUntilTick: number | null;
@@ -72,7 +79,7 @@ export type LanePointerCommand = {
 };
 export type BuyCommand = { readonly type: 'buy'; readonly slot: ShopSlot };
 export type SwitchCommand = { readonly type: 'switchWeapon'; readonly direction: 'next' | 'previous' };
-/** Picks an owned weapon directly (keys 1–3, clicking a weapon slot). Unowned weapons are ignored. */
+/** Picks an owned weapon directly (keys 1–3 and 6, clicking a weapon slot). Unowned weapons are ignored. */
 export type EquipCommand = { readonly type: 'equipWeapon'; readonly weapon: WeaponId };
 export type EconomyCommand = LanePointerCommand | BuyCommand | SwitchCommand | EquipCommand;
 
@@ -93,4 +100,9 @@ export type EconomyEventBody =
   | { readonly type: 'surgeStarted' }
   | { readonly type: 'surgeEnded' }
   | { readonly type: 'modemHitBlocked'; readonly kind: EnemyKind; readonly amount: number }
-  | { readonly type: 'combo'; readonly count: number };
+  | { readonly type: 'combo'; readonly count: number }
+  /**
+   * One machine-gun bullet at the pointer (Lane_Units); `hit` is the Enemy id or null on a miss.
+   * `heavy` is true once the .50 cal upgrade is owned, for its louder shot and bigger flash.
+   */
+  | { readonly type: 'gunFired'; readonly x: number; readonly y: number; readonly hit: number | null; readonly heavy: boolean };

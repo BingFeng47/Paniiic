@@ -380,6 +380,24 @@ const flamethrower: Body = (w, h, c, pose) => {
   return parts.join('');
 };
 
+/**
+ * Machine gun pointing right: stock, receiver, box magazine, grip and a long barrel with a
+ * muzzle brake at the far right (the muzzle tip is at w × 0.98, h × 0.36). `use` frames kick
+ * the gun back a little, like recoil.
+ */
+const machineGun: Body = (w, h, c, pose) => {
+  const kick = pose.animation === 'use' && pose.frame % 2 === 0 ? -w * 0.03 : 0;
+  const parts = [
+    rect(w * 0.05, h * 0.28, w * 0.17, h * 0.3, c.dark, w * 0.03),
+    rect(w * 0.2, h * 0.22, w * 0.36, h * 0.3, c.body, w * 0.02),
+    rect(w * 0.26, h * 0.5, w * 0.1, h * 0.42, c.dark, w * 0.02),
+    rect(w * 0.4, h * 0.5, w * 0.12, h * 0.34, c.metal, w * 0.01),
+    rect(w * 0.55, h * 0.29, w * 0.36, h * 0.14, c.metal),
+    rect(w * 0.55, h * 0.18, w * 0.2, h * 0.08, c.dark),
+    rect(w * 0.9, h * 0.25, w * 0.08, h * 0.22, c.dark, w * 0.01),
+  ].join('');
+  return kick === 0 ? parts : `<g transform="translate(${fmt(kick)} 0)">${parts}</g>`;
+};
 /** Data packet: a small floppy-like square with a label strip. */
 const drop: Body = (w, h, c) =>
   [rect(w * 0.08, h * 0.08, w * 0.84, h * 0.84, c.body, w * 0.08), rect(w * 0.25, h * 0.12, w * 0.5, h * 0.3, c.light), rect(w * 0.25, h * 0.6, w * 0.5, h * 0.3, c.dark)].join('');
@@ -451,6 +469,7 @@ const BODIES: Readonly<Record<SpriteEntity, Body>> = Object.freeze({
   hammer,
   saw,
   flamethrower,
+  machineGun,
   modem,
   manhole,
   drop,

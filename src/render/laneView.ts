@@ -7,7 +7,7 @@
  * - Input: the pointer over the canvas is batched into at most one `lanePointer` per frame, sent
  *   from `update()` only when the Lane_Units position or the primary button changed
  *   (economy-weapons Req 2.4). A primary press also sends one `hammer` command while the hammer
- *   is the Active_Weapon; with the saw or flamethrower active it sends only `lanePointer`
+ *   is the Active_Weapon; with the saw, flamethrower or machine gun active it sends only `lanePointer`
  *   (Req 5.4). Leaving the canvas, for example onto a Lane_Cover Ad in the Ad_Layer (a sibling
  *   subtree stacked over the Lane_Dock, so its presses never reach the canvas), sends one
  *   `lanePointer` with `down: false` parked off the feed (ad-pressure Req 6.4).
@@ -103,6 +103,9 @@ import {
   type EconomyLoops,
 } from './economySounds';
 import { comboTextAt, latestCombo, type ComboShow } from './comboDisplay';
+import { drawFlame, EMPTY_FLAME, stepFlame, type FlameState } from './flameParticles';
+import { drawGunFx, EMPTY_GUN_FX, gunScale, muzzleFor, stepGunFx, type GunFxState } from './gunEffects';
+import { muzzleBehind, WEAPON_TILT } from './weaponPose';
 import { DEFAULT_ECONOMY_BALANCE } from '../game/balance/economy';
 import { PACKET_Y, type EconomyState, type ShopSlot, type WeaponId } from '../game/economy';
 
@@ -128,6 +131,18 @@ export function laneDpr(raw: number): number {
  * the placeholder art, so the head lands where the click is tested.
  */
 export const HAMMER_HOTSPOT = 0.23;
+
+/** Px from the flamethrower's nozzle to the aim point, along its 45° barrel. */
+export const FLAME_NOZZLE_GAP = 18;
+
+/**
+ * Muzzle tip of each tilted weapon's placeholder art, as shares of its box (see placeholder.ts).
+ * The sprite is drawn rotated by WEAPON_TILT around this point.
+ */
+const MUZZLE_TIP = {
+  flamethrower: { x: 0.8, y: 0.54 },
+  machineGun: { x: 0.98, y: 0.36 },
+} as const;
 
 function defaultDpr(): number {
   return typeof window === 'undefined' ? 1 : window.devicePixelRatio;
@@ -328,11 +343,15 @@ interface Mounted {
   noSignalAlpha: number;
   /** Last `combo` event and its Tick, shown on the OSD (pacing-and-economy Req 5.5). */
   combo: ComboShow | null;
+  /** Flamethrower particles in flight (render-only, src/render/flameParticles.ts). */
+  flame: FlameState;
+  /** Machine-gun flash, sparks, shells and smoke (render-only, src/render/gunEffects.ts). */
+  gunFx: GunFxState;
 }
 
-/** Shop slot for a `1`–`5` key, else null. */
+/** Shop slot for a `1`–`6` key, else null. */
 export function slotForKey(key: string): ShopSlot | null {
-  return key === '1' || key === '2' || key === '3' || key === '4' || key === '5' ? (Number(key) as ShopSlot) : null;
+  return key === '1' || key === '2' || key === '3' || key === '4' || key === '5' || key === '6' ? (Number(key) as ShopSlot) : null;
 }
 
 /** True while focus is in a text field, where game keys must not fire. */
@@ -343,12 +362,17 @@ function inTextField(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
 
-/** Saw / flamethrower firing as the simulation sees it (weapons.ts), for cursors and loops. */
-export function weaponFiring(e: EconomyState | undefined): { readonly saw: boolean; readonly flame: boolean } {
+/** Saw / flamethrower / machine gun firing as the simulation sees it (weapons.ts), for cursors and loops. */
+export function weaponFiring(e: EconomyState | undefined): {
+  readonly saw: boolean;
+  readonly flame: boolean;
+  readonly gun: boolean;
+} {
   const down = e !== undefined && e.pointer !== null && e.pointer.down;
   return {
     saw: down && e.active === 'saw',
     flame: down && e.active === 'flamethrower' && e.fuel > 0 && !e.flameLatched,
+    gun: down && e.active === 'machineGun',
   };
 }
 
@@ -357,8 +381,6 @@ export function packetAlpha(ageTicks: number, lifetimeSeconds: number): number {
   const left = lifetimeSeconds - ageTicks / TICK_RATE;
   return Math.max(0, Math.min(1, left));
 }
-
-const FLAME_ALPHA = 0.35;
 
 /** Moved to laneLayout.ts so the zombie-sim bots share it; re-exported for existing callers. */
 export { offFeedLaneY };
@@ -470,24 +492,46 @@ export function createLaneView(deps: LaneViewDeps = {}): SessionView {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const pointer = s.pointer;
     const firing = weaponFiring(economy);
-    if (pointer !== null && economy !== undefined && economy.active !== 'hammer') {
-      // Flame cone: a translucent wedge from the pointer toward the Manhole (+x), Req 7.4 / 8.1.
-      if (firing.flame) {
-        const b = economy.balance;
-        const reach = b.flameReach * layout.scale;
-        const half = (b.flameHalfAngleDeg * Math.PI) / 180;
-        g.save();
-        g.globalAlpha = FLAME_ALPHA;
-        g.fillStyle = atlas.colour('flamethrower');
-        g.beginPath();
-        g.moveTo(pointer.x, pointer.y);
-        g.arc(pointer.x, pointer.y, reach, -half, half);
-        g.closePath();
-        g.fill();
-        g.restore();
-      }
-      const entity: SpriteEntity = economy.active === 'saw' ? 'saw' : 'flamethrower';
-      const using = economy.active === 'saw' ? firing.saw : firing.flame;
+    // Flame: particles leave the pointer (the cone's start, under the nozzle) and travel through
+    // the cone toward the Manhole (+x), Req 7.4 / 8.1. Particles already in flight finish their
+    // path after firing stops. Damage still comes from the simulation's cone.
+    const flameBalance = economy?.balance ?? DEFAULT_ECONOMY_BALANCE;
+    const halfAngle = (flameBalance.flameHalfAngleDeg * Math.PI) / 180;
+    s.flame = stepFlame(s.flame, {
+      tick,
+      firing: firing.flame,
+      origin: pointer,
+      nozzle: pointer === null ? null : muzzleBehind(pointer, FLAME_NOZZLE_GAP),
+      reachPx: flameBalance.flameReach * layout.scale,
+      halfAngle,
+    });
+    drawFlame(g, s.flame, tick, halfAngle);
+    drawGunFx(g, s.gunFx, tick);
+    if (pointer !== null && economy !== undefined && (economy.active === 'machineGun' || economy.active === 'flamethrower')) {
+      // Held tilted 45°, below-left of the aim point with the muzzle pointing up-right at it, so
+      // the weapon never hides the zombie it is aimed at. The gun kicks back after each bullet.
+      const entity = economy.active;
+      const gun = entity === 'machineGun';
+      const look = ENTITY_LOOKS[entity];
+      const lastShot = s.gunFx.lastShotTick;
+      // The .50 cal is drawn bigger and kicks harder.
+      const heavy = gun && economy.owned.includes('cal50');
+      const size = heavy ? gunScale(true) : 1;
+      const kick = gun && lastShot !== null && tick - lastShot < 3 ? (3 - (tick - lastShot)) * (heavy ? 2.2 : 1.2) : 0;
+      const muzzle = gun ? muzzleFor(pointer, heavy) : muzzleBehind(pointer, FLAME_NOZZLE_GAP);
+      const tip = MUZZLE_TIP[entity];
+      const animation: AnimationName = (gun ? firing.gun : firing.flame) ? 'use' : 'idle';
+      const frame = frameIndex(animationSpec(entity, animation), tick, atlas.frameCount(entity, animation));
+      g.save();
+      g.translate(muzzle.x, muzzle.y);
+      g.rotate(WEAPON_TILT);
+      const feet = { x: -look.box.w * size * (tip.x - 0.5) - kick, y: look.box.h * size * (1 - tip.y) };
+      drawSprite(g, atlas, entity, animation, frame, feet, look.box.h * size);
+      g.restore();
+      drawAimMark(g, pointer.x, pointer.y, palette);
+    } else if (pointer !== null && economy !== undefined && economy.active !== 'hammer') {
+      const entity: SpriteEntity = 'saw';
+      const using = firing.saw;
       const animation: AnimationName = using ? 'use' : 'idle';
       const frame = frameIndex(animationSpec(entity, animation), tick, atlas.frameCount(entity, animation));
       const height = ENTITY_LOOKS[entity].box.h;
@@ -683,6 +727,8 @@ export function createLaneView(deps: LaneViewDeps = {}): SessionView {
         rumbleVoice: null,
         noSignalAlpha: CCTV_TUNING.noSignalAlpha,
         combo: null,
+        flame: EMPTY_FLAME,
+        gunFx: EMPTY_GUN_FX,
       };
     },
 
@@ -706,6 +752,12 @@ export function createLaneView(deps: LaneViewDeps = {}): SessionView {
       }
       const firing = weaponFiring(state.economy);
       s.loops.update({ sawWhine: firing.saw, flameRoar: firing.flame }); // Req 12.2
+      s.gunFx = stepGunFx(s.gunFx, {
+        tick: state.tick,
+        shots: events.flatMap((ev) => (ev.type === 'gunFired' ? [ev.hit !== null] : [])),
+        aim: s.pointer,
+        heavy: state.economy?.owned.includes('cal50') ?? false,
+      });
       const prevPackets = s.packetPos;
       s.effects = applyEvents(s.effects, events, state.tick, s.dieTicks, (id) => prevPackets.get(id) ?? null);
       s.packetPos = new Map((state.economy?.packets ?? []).map((p) => [p.id, { x: p.x, y: PACKET_Y }]));

@@ -1,7 +1,9 @@
 /**
  * Economy_Sounds: synthesized cues for KB, the shop and the weapons (economy-weapons Req 12).
  *
- * Six one-shots play once per frame each when their event shows up (Req 12.1). The saw and the
+ * Six one-shots play once per frame each when their event shows up (Req 12.1). Each machine-gun
+ * bullet (`gunFired`) plays a gunshot and then a spent shell hitting the ground; with the .50 cal
+ * upgrade both are the heavy versions (`gunshot50`, `shellClank50`). The saw and the
  * flamethrower get looping sounds that start when firing starts and fade when it stops
  * (Req 12.2). Everything is oscillators, filters and seeded noise; no audio files (Req 12.3).
  * The recipes follow the rules in `src/core/soundKit.ts`.
@@ -20,7 +22,17 @@ import {
 } from '../core/soundKit';
 import type { GameEvent } from '../game/types';
 
-export type EconomySoundId = 'coinBlip' | 'buyChime' | 'rejectBuzz' | 'surgeHum' | 'zap' | 'blockerSweep';
+export type EconomySoundId =
+  | 'coinBlip'
+  | 'buyChime'
+  | 'rejectBuzz'
+  | 'surgeHum'
+  | 'zap'
+  | 'blockerSweep'
+  | 'gunshot'
+  | 'shellClink'
+  | 'gunshot50'
+  | 'shellClank50';
 export type EconomyLoopId = 'sawWhine' | 'flameRoar';
 
 /** Natural length of each one-shot in seconds; pass these to `AudioEngine.play`. */
@@ -31,6 +43,10 @@ export const ECONOMY_SOUND_SEC: Readonly<Record<EconomySoundId, number>> = Objec
   surgeHum: 0.5,
   zap: 0.15,
   blockerSweep: 0.4,
+  gunshot: 0.22,
+  shellClink: 0.5,
+  gunshot50: 0.45,
+  shellClank50: 0.75,
 });
 
 /**
@@ -45,6 +61,12 @@ const NOISE_SEED = 0x27d4eb2f;
 const LEVEL = 0.45;
 /** Loops play under the one-shots, since they run for seconds at a time. */
 const LOOP_LEVEL = 0.25;
+/** Gunshots are meant to be loud, above every other cue. */
+const GUN_LEVEL = 0.8;
+/** The .50 cal is the loudest sound in the game. */
+const GUN50_LEVEL = 0.95;
+/** Spent shells are quiet next to the shot. */
+const SHELL_LEVEL = 0.3;
 
 function tone(g: Graph, osc: OscillatorNode, out: AudioNode, start: number, end: number, peak: number, attack: number): void {
   const env = silentGain(g);
@@ -145,6 +167,118 @@ export const blockerSweep: SoundRecipe = (ac, out, at, durationSec) => {
   return g.finish();
 };
 
+/**
+ * Machine-gun shot: a bright high-passed noise crack, a low-passed noise blast for the body and
+ * a sine thump falling 150 → 45 Hz for the punch. Everything is over in about 0.2 s, so ten
+ * shots a second stay distinct.
+ */
+export const gunshot: SoundRecipe = (ac, out, at, durationSec) => {
+  const d = safeDuration(durationSec, ECONOMY_SOUND_SEC.gunshot);
+  const end = at + d;
+  const g = createGraph(ac);
+  const master = outputGain(g, out, at, d, GUN_LEVEL, 0.02);
+  const crackEnd = at + Math.min(d, 0.06);
+  const hp = filter(g, 'highpass', 1800, 0.7, at);
+  const crack = silentGain(g);
+  pluck(crack.gain, at, crackEnd, 0.9, 0.001);
+  noiseSource(g, at, crackEnd, NOISE_SEED + 3).connect(hp);
+  hp.connect(crack);
+  crack.connect(master);
+  const lp = filter(g, 'lowpass', 1200, 0.8, at);
+  lp.frequency.exponentialRampToValueAtTime(300, end);
+  const blast = silentGain(g);
+  pluck(blast.gain, at, end, 0.8, 0.002);
+  noiseSource(g, at, end, NOISE_SEED + 4).connect(lp);
+  lp.connect(blast);
+  blast.connect(master);
+  const thump = oscillator(g, 'sine', 150, at, end);
+  thump.frequency.exponentialRampToValueAtTime(45, at + d * 0.7);
+  tone(g, thump, master, at, end, 0.9, 0.002);
+  return g.finish();
+};
+
+/**
+ * Spent shell: silent while it falls, then a high metallic ping (three inharmonic sines) and a
+ * softer second ping as it bounces.
+ */
+export const shellClink: SoundRecipe = (ac, out, at, durationSec) => {
+  const d = safeDuration(durationSec, ECONOMY_SOUND_SEC.shellClink);
+  const end = at + d;
+  const g = createGraph(ac);
+  const master = outputGain(g, out, at, d, SHELL_LEVEL, 0.02);
+  const hits = [
+    { start: at + d * 0.45, peak: 0.35 },
+    { start: at + d * 0.68, peak: 0.18 },
+  ];
+  for (const hit of hits) {
+    const stop = Math.min(end, hit.start + 0.07);
+    for (const [freq, share] of [[3150, 1], [4720, 0.6], [6380, 0.35]] as const) {
+      tone(g, oscillator(g, 'sine', freq, hit.start, stop), master, hit.start, stop, hit.peak * share, 0.001);
+    }
+  }
+  return g.finish();
+};
+
+/**
+ * .50 cal shot: a sharper, louder crack, a long low blast that rolls off slowly, a deep thump
+ * falling 95 → 28 Hz, and a low-passed rumble tail, so it booms instead of pops.
+ */
+export const gunshot50: SoundRecipe = (ac, out, at, durationSec) => {
+  const d = safeDuration(durationSec, ECONOMY_SOUND_SEC.gunshot50);
+  const end = at + d;
+  const g = createGraph(ac);
+  const master = outputGain(g, out, at, d, GUN50_LEVEL, 0.04);
+  const crackEnd = at + Math.min(d, 0.07);
+  const hp = filter(g, 'highpass', 1400, 0.7, at);
+  const crack = silentGain(g);
+  pluck(crack.gain, at, crackEnd, 1, 0.001);
+  noiseSource(g, at, crackEnd, NOISE_SEED + 5).connect(hp);
+  hp.connect(crack);
+  crack.connect(master);
+  const lp = filter(g, 'lowpass', 900, 0.9, at);
+  lp.frequency.exponentialRampToValueAtTime(140, end);
+  const blast = silentGain(g);
+  pluck(blast.gain, at, end, 1, 0.002);
+  noiseSource(g, at, end, NOISE_SEED + 6).connect(lp);
+  lp.connect(blast);
+  blast.connect(master);
+  const thump = oscillator(g, 'sine', 95, at, end);
+  thump.frequency.exponentialRampToValueAtTime(28, at + d * 0.6);
+  tone(g, thump, master, at, end, 1, 0.002);
+  const body = oscillator(g, 'triangle', 60, at, at + d * 0.5);
+  body.frequency.exponentialRampToValueAtTime(32, at + d * 0.5);
+  tone(g, body, master, at, at + d * 0.5, 0.5, 0.003);
+  return g.finish();
+};
+
+/**
+ * .50 cal shell: a big brass case, so lower and longer rings than the small shell, a dull thud
+ * under the first hit, and three bounces getting softer.
+ */
+export const shellClank50: SoundRecipe = (ac, out, at, durationSec) => {
+  const d = safeDuration(durationSec, ECONOMY_SOUND_SEC.shellClank50);
+  const end = at + d;
+  const g = createGraph(ac);
+  const master = outputGain(g, out, at, d, SHELL_LEVEL * 1.4, 0.03);
+  const hits = [
+    { start: at + d * 0.4, peak: 0.4 },
+    { start: at + d * 0.6, peak: 0.22 },
+    { start: at + d * 0.75, peak: 0.1 },
+  ];
+  for (const hit of hits) {
+    const stop = Math.min(end, hit.start + 0.14);
+    for (const [freq, share] of [[1650, 1], [2480, 0.7], [3610, 0.4], [5020, 0.2]] as const) {
+      tone(g, oscillator(g, 'sine', freq, hit.start, stop), master, hit.start, stop, hit.peak * share, 0.001);
+    }
+  }
+  const first = hits[0]!.start;
+  const thudEnd = Math.min(end, first + 0.06);
+  const thud = oscillator(g, 'sine', 180, first, thudEnd);
+  thud.frequency.exponentialRampToValueAtTime(90, thudEnd);
+  tone(g, thud, master, first, thudEnd, 0.3, 0.001);
+  return g.finish();
+};
+
 // ---------------------------------------------------------------------------------------------
 // Combo blip (pacing-and-economy Req 5.5)
 
@@ -188,8 +322,11 @@ export const ECONOMY_SOUNDS: Readonly<Record<EconomySoundId, SoundRecipe>> = Obj
   surgeHum,
   zap,
   blockerSweep,
+  gunshot,
+  shellClink,
+  gunshot50,
+  shellClank50,
 });
-
 const EVENT_SOUND: Readonly<Partial<Record<GameEvent['type'], EconomySoundId>>> = Object.freeze({
   packetCollected: 'coinBlip',
   itemBought: 'buyChime',
@@ -198,6 +335,9 @@ const EVENT_SOUND: Readonly<Partial<Record<GameEvent['type'], EconomySoundId>>> 
   modemHitBlocked: 'zap',
   blockerStarted: 'blockerSweep',
 });
+/** A bullet plays two cues: the shot now and the shell landing a moment later. */
+const GUN_SOUNDS: readonly EconomySoundId[] = ['gunshot', 'shellClink'];
+const GUN50_SOUNDS: readonly EconomySoundId[] = ['gunshot50', 'shellClank50'];
 
 /** One id per matching sound, in order of first occurrence (Req 12.1). */
 export function economySoundsFor(events: readonly GameEvent[]): readonly EconomySoundId[] {
@@ -205,6 +345,9 @@ export function economySoundsFor(events: readonly GameEvent[]): readonly Economy
   for (const event of events) {
     const id = Object.prototype.hasOwnProperty.call(EVENT_SOUND, event.type) ? EVENT_SOUND[event.type] : undefined;
     if (id !== undefined && !ids.includes(id)) ids.push(id);
+    if (event.type === 'gunFired') {
+      for (const gun of event.heavy ? GUN50_SOUNDS : GUN_SOUNDS) if (!ids.includes(gun)) ids.push(gun);
+    }
   }
   return ids;
 }

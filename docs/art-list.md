@@ -7,27 +7,27 @@ Anchor is where the sprite stands (x, y in viewBox units).
 | Entity | Animation | viewBox | Anchor | fps | Frames (suggested / present) | Status |
 |---|---|---|---|---|---|---|
 | default | idle | `0 0 44 72` | bottom centre (22, 72) | 4 | 2 / 0 | placeholder |
-| default | walk | `0 0 44 72` | bottom centre (22, 72) | 8 | 4 / 0 | placeholder |
+| default | walk | `0 0 44 72` | bottom centre (22, 72) | 8.27 | 8 / 8 | done |
 | default | attack | `0 0 44 72` | bottom centre (22, 72) | 10 | 3 / 0 | placeholder |
 | default | hit | `0 0 44 72` | bottom centre (22, 72) | 12 | 2 / 0 | placeholder |
 | default | die | `0 0 44 72` | bottom centre (22, 72) | 10 | 4 / 0 | placeholder |
 | fast | idle | `0 0 34 48` | bottom centre (17, 48) | 4 | 2 / 0 | placeholder |
-| fast | walk | `0 0 34 48` | bottom centre (17, 48) | 8 | 4 / 0 | placeholder |
+| fast | walk | `0 0 34 48` | bottom centre (17, 48) | 22.56 | 8 / 8 | done |
 | fast | attack | `0 0 34 48` | bottom centre (17, 48) | 10 | 3 / 0 | placeholder |
 | fast | hit | `0 0 34 48` | bottom centre (17, 48) | 12 | 2 / 0 | placeholder |
 | fast | die | `0 0 34 48` | bottom centre (17, 48) | 10 | 4 / 0 | placeholder |
 | tank | idle | `0 0 72 96` | bottom centre (36, 96) | 4 | 2 / 0 | placeholder |
-| tank | walk | `0 0 72 96` | bottom centre (36, 96) | 8 | 4 / 0 | placeholder |
+| tank | walk | `0 0 72 96` | bottom centre (36, 96) | 7.44 | 8 / 8 | done |
 | tank | attack | `0 0 72 96` | bottom centre (36, 96) | 10 | 3 / 0 | placeholder |
 | tank | hit | `0 0 72 96` | bottom centre (36, 96) | 12 | 2 / 0 | placeholder |
 | tank | die | `0 0 72 96` | bottom centre (36, 96) | 10 | 4 / 0 | placeholder |
 | ranged | idle | `0 0 48 76` | bottom centre (24, 76) | 4 | 2 / 0 | placeholder |
-| ranged | walk | `0 0 48 76` | bottom centre (24, 76) | 8 | 4 / 0 | placeholder |
+| ranged | walk | `0 0 48 76` | bottom centre (24, 76) | 8.33 | 8 / 8 | done |
 | ranged | attack | `0 0 48 76` | bottom centre (24, 76) | 10 | 3 / 0 | placeholder |
 | ranged | hit | `0 0 48 76` | bottom centre (24, 76) | 12 | 2 / 0 | placeholder |
 | ranged | die | `0 0 48 76` | bottom centre (24, 76) | 10 | 4 / 0 | placeholder |
 | boss | idle | `0 0 112 150` | bottom centre (56, 150) | 4 | 2 / 0 | placeholder |
-| boss | walk | `0 0 112 150` | bottom centre (56, 150) | 11.69 | 4 / 0 | placeholder |
+| boss | walk | `0 0 112 150` | bottom centre (56, 150) | 4.59 | 8 / 8 | done |
 | boss | attack | `0 0 112 150` | bottom centre (56, 150) | 10 | 3 / 0 | placeholder |
 | boss | hit | `0 0 112 150` | bottom centre (56, 150) | 12 | 2 / 0 | placeholder |
 | boss | die | `0 0 112 150` | bottom centre (56, 150) | 10 | 4 / 0 | placeholder |
@@ -39,6 +39,8 @@ Anchor is where the sprite stands (x, y in viewBox units).
 | saw | use | `0 0 48 40` | bottom centre (24, 40) | 20 | 3 / 0 | placeholder |
 | flamethrower | idle | `0 0 56 36` | bottom centre (28, 36) | 4 | 2 / 0 | placeholder |
 | flamethrower | use | `0 0 56 36` | bottom centre (28, 36) | 20 | 3 / 0 | placeholder |
+| machineGun | idle | `0 0 64 28` | bottom centre (32, 28) | 4 | 2 / 0 | placeholder |
+| machineGun | use | `0 0 64 28` | bottom centre (32, 28) | 20 | 3 / 0 | placeholder |
 | drop | idle | `0 0 20 20` | bottom centre (10, 20) | 4 | 2 / 0 | placeholder |
 | modem | idle | `0 0 96 64` | bottom centre (48, 64) | 4 | 2 / 0 | placeholder |
 | modem | hit | `0 0 96 64` | bottom centre (48, 64) | 12 | 2 / 0 | placeholder |

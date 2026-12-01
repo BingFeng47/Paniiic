@@ -49,7 +49,7 @@ hook to 2.5 s in plot turn 2.
 | 4 | Midpoint | 1:30–1:55 | Bar crosses 50% (about 1:30). 2 seconds of calm (natural shop moment), then the biggest ad cluster so far. | **Tank** joins (4 HP). The saw becomes clearly worth buying. A tank at the modem hits for 10 every 2 s, and its first hit fires a pop-up burst. Ads now let out fast zombies. |
 | 5 | Pinch 2 | 1:55–2:25 | Interrupters and fake buttons together. More clutter covers the lane. The ✕ on an interrupter runs away from the cursor. | **Ranged** zombie joins. All types active. Flamethrower earns its keep. Corruption overlay creeps in. |
 | 6 | Plot turn 2 | 2:25–2:50 | Ad storm. One last interrupter at 90%. | **Boss** rises from the manhole when the download reaches 75% (about 2:12, late in pinch 2) and reaches the modem in plot turn 2, before the end. Zombie flood: a default zombie every 2.5 s. Fast, tank and ranged zombies come less often than in pinch 2 (every 8, 16 and 20 s). Integrity critical. Screen shake and crack overlay at maximum. |
-| 7 | Resolution | about 3:00 | **Win:** bar hits 100%, handshake chime, "Welcome to the Internet!", file revealed as `funny_cats_1998.avi`. | **Lose:** integrity 0, modem screech, static, "Connection terminated" dialog, frozen file `SKELETON_DATING_SIM.EXE`. |
+| 7 | Resolution | about 3:00 | **Win:** bar hits 100%, handshake chime, the pumpkin banner "You're safe for now, but not forever", file revealed as `funny_cats_1998.avi`. | **Lose:** integrity 0, modem screech, static, "Connection terminated" dialog, frozen file `SKELETON_DATING_SIM.EXE`. |
 
 The download needs **135 seconds** of un-paused progress at full speed (0.74% per second). Full
 speed needs a healthy modem and no open clutter ads (section 7). Interrupters, slowdowns and
@@ -90,10 +90,11 @@ Drops and speeds are starting values; `src/game/balance/` holds the tuned number
   kill in the chain shows "COMBO xN" on the CCTV display and gives +1 KB. Globs don't count.
 - **Shop tray** in the lane HUD. Each slot shows its key as a boxed key cap, apart from the
   price. Buying does **not** pause the game.
-- **Switching weapons:** press **1 / 2 / 3** (or click the weapon's slot) to take the hammer, saw
-  or flamethrower in hand, back and forth at any time. Q/E and the mouse wheel still cycle.
+- **Switching weapons:** press **1 / 2 / 3 / 6** (or click the weapon's slot) to take the hammer,
+  saw, flamethrower or machine gun in hand, back and forth at any time. Q/E and the mouse wheel still cycle.
 - **Weapon roles:** the hammer hits hardest per click, the saw is steady damage while held, the
-  flamethrower burns crowds but the boss takes only a quarter of its fire damage.
+  flamethrower burns crowds but the boss takes only a quarter of its fire damage, the machine gun
+  deals the most damage of all and hits the boss 50% harder.
 - Each upgrade has a single level, so the shop stays readable at a glance.
 
 | Item | Cost | How it works | Upgrade |
@@ -101,12 +102,14 @@ Drops and speeds are starting values; `src/game/balance/` holds the tuned number
 | Hammer | free (default) | Click a mob: 2 damage, 0.38 s cooldown. Hardest hit; best on the boss once upgraded. | Heavy head, 30 KB: 3 damage. |
 | Electric saw | 75 KB | Hold on a mob: 7 damage per second. Steady, no clicking; best against tanks. | High RPM, 50 KB: +50% damage. |
 | Flamethrower | 150 KB | Hold and drag: cone deals 3 damage per second to every mob in it, and burning mobs take 1 more per second for 2 s. The boss takes 25% of that. 6 s of fuel; refills while not firing. | Big tank, 60 KB: +50% fuel. |
+| Machine gun | 150 KB | Hold on a mob: 10 bullets per second, 1 damage each (10 per second), 1.5 each on the boss (15 per second). Fires on the press; keeps firing into empty lane. Every bullet: muzzle flash, sparks, gunshot and a shell clink; smoke builds at the muzzle and lingers after a burst. Key 6. | .50 cal HMG, 60 KB: turns it into a heavy machine gun. Double damage per bullet (20 per second, 30 on the boss), same fire rate. Bigger gun, bigger muzzle flash and sparks, a deeper boom and heavier shell clank. |
 | Pop-up blocker | 40 KB, one use, 20 s cooldown | Auto-closes clutter ads for 6 seconds. The only item that helps the browser front. Can't be bought again for 20 s after a purchase (the tray shows "WAIT 12s"). | – |
 | Surge protector | 50 KB, hold max 1, 20 s cooldown | Switches on at the next modem hit and blocks all modem damage for 5 seconds, that hit included. Can't be bought again for 20 s after a purchase. | – |
 
-Hotkeys: **1 / 2 / 3** take the hammer, saw or flamethrower in hand, or buy the weapon if it is
-not owned yet. **Shift + 1 / 2 / 3** buy that weapon's upgrade (also the "UPG" button under the
-weapon in the tray, lit yellow when affordable). **4** pop-up blocker, **5** surge protector.
+Hotkeys: **1 / 2 / 3 / 6** take the hammer, saw, flamethrower or machine gun in hand, or buy the
+weapon if it is not owned yet. **Shift + 1 / 2 / 3 / 6** buy that weapon's upgrade (also the "UPG"
+button under the weapon in the tray, lit yellow when affordable). **4** pop-up blocker, **5** surge
+protector. The machine gun took key 6 so the older keys kept their meaning.
 
 Rough economy target: a player who kills most mobs and closes most ads can buy the saw around
 1:20–1:35 (just before tanks) and the flamethrower around 2:00–2:20. The aim was that a typical

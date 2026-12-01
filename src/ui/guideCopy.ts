@@ -44,11 +44,11 @@ export const GUIDE_COPY = {
     },
     shop: {
       title: 'Upgrade available',
-      body: 'You can afford an item. Press 1-5 or click it to buy.',
+      body: 'You can afford an item. Press 1-6 or click it to buy.',
     },
     weapons: {
       title: 'New weapon installed',
-      body: 'Press 1, 2 or 3 to switch. Hammer hits hardest, saw never stops, flamer roasts crowds but bosses shrug it off. Shift+1-3 buys upgrades.',
+      body: 'Press 1, 2, 3 or 6 to switch. Hammer hits hardest per click, saw never stops, flamer roasts crowds but bosses shrug it off, the M-gun shreds bosses. Shift + the key buys upgrades.',
     },
     critical: {
       title: 'Modem integrity critical',

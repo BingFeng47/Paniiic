@@ -10,6 +10,7 @@ describe('resolveEconomyBalance', () => {
     const b = resolveEconomyBalance();
     expect(b.prices).toEqual({
       heavyHead: 30, saw: 75, highRpm: 50, flamethrower: 150, bigTank: 60, blocker: 40, surge: 50,
+      machineGun: 150, cal50: 60,
     });
     expect(b.heavyHeadDamage).toBe(3);
     expect(b.sawDps).toBe(7);
