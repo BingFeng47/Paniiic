@@ -182,6 +182,7 @@ export function createDesktopScene(deps: DesktopDeps): Scene {
     startMenu.setDisabled('shutDown', true); // Req 8.5
     const s = createSession({
       seed: seedSource(),
+      balance: registry.balance,
       systems: registry.systems,
       views: [dialer.sessionView, trayModemView(taskbar), ...registry.views.map((make) => make())],
       startLoop: deps.startLoop,

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="95" viewBox="0 0 80 95">
+  <defs>
+    <radialGradient id="skin" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#8fd47f"/><stop offset=".6" stop-color="#5fae5a"/><stop offset="1" stop-color="#3f8540"/></radialGradient>
+    <linearGradient id="tunic" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f7681"/><stop offset=".6" stop-color="#48a0ab"/><stop offset="1" stop-color="#357f8a"/></linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07ab2"/><stop offset="1" stop-color="#6e4470"/></linearGradient>
+    <linearGradient id="wingFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d5280"/><stop offset="1" stop-color="#4a2c4d"/></linearGradient>
+    <radialGradient id="eye" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f3eed6"/><stop offset="1" stop-color="#c9c3a4"/></radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f4"/><stop offset=".5" stop-color="#aab4ba"/><stop offset="1" stop-color="#5f6b72"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".45" stop-color="#f5c542"/><stop offset="1" stop-color="#a87412"/></linearGradient>
+    <linearGradient id="tux" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#454956"/><stop offset="1" stop-color="#15161b"/></linearGradient>
+    <linearGradient id="boot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4b36"/><stop offset="1" stop-color="#3a261b"/></linearGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b47a45"/><stop offset="1" stop-color="#7a4a26"/></linearGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8703a"/><stop offset="1" stop-color="#6b4220"/></linearGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdbb8f"/><stop offset=".6" stop-color="#f1e7cc"/><stop offset="1" stop-color="#d9c9a0"/></linearGradient>
+    <linearGradient id="horse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#9c6435"/></linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd3f0"/><stop offset="1" stop-color="#2b6f9a"/></linearGradient>
+    <linearGradient id="shades" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a4e"/><stop offset="1" stop-color="#0d0d14"/></linearGradient>
+    <linearGradient id="shorts" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b3048"/><stop offset=".6" stop-color="#5a4a6e"/><stop offset="1" stop-color="#43375a"/></linearGradient>
+  </defs>
+  <g transform="matrix(-1 0 0 1 80 0)">
+  <ellipse cx="36" cy="95.5" rx="26" ry="2.2" fill="#000" opacity=".15"/>
+  <g stroke="#1f2b2f" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(0 0.50) rotate(0.75 39 64)">
+    <polyline points="40,45 44,55 51,62.5" fill="none" stroke="#1f2b2f" stroke-width="5.199999999999999"/>
+    <polyline points="40,45 44,55 51,62.5" fill="none" stroke="#4a8e46" stroke-width="3.8"/>
+    </g>
+    <polyline points="36,64.5 44.4,73.76 40.5,85.64" fill="none" stroke="#1f2b2f" stroke-width="6.9"/>
+    <polyline points="36,64.5 44.4,73.76 40.5,85.64" fill="none" stroke="#2f4766" stroke-width="5.5"/>
+    <g transform="translate(40.50 85.64) rotate(9.42)">
+      <path d="M-4 -6 L3.5 -6 L4 1 Q10 2 11.5 5 L11.5 6 L1 6 L.5 7.5 L-4 7.5 L-4.5 2 Z" fill="#7a4a26"/>
+      <path d="M-3 -4.5 L-.3 -1.8 L2.5 -4.5" fill="none" stroke="#f0c48a" stroke-width=".5"/>
+      <path d="M-4.3 5 L-6.3 5" fill="none" stroke="#9aa3a8" stroke-width=".8"/>
+      <circle cx="-7.2" cy="5" r="1.1" fill="#d5dade" stroke-width=".4"/>
+    </g>
+    <line x1="57.05" y1="60.74" x2="14" y2="92" stroke="#1f2b2f" stroke-width="2.8"/>
+    <line x1="57.05" y1="60.74" x2="14" y2="92" stroke="#c99a5b" stroke-width="1.6"/>
+    <circle cx="14" cy="92" r="2.6" fill="#c23b3b"/>
+    <g transform="rotate(-270.00 14 92)">
+      <path d="M11.8 92 L16.2 92 M14 89.8 L14 94.2" fill="none" stroke="#7a1f1f" stroke-width=".5"/>
+    </g>
+    <circle cx="14" cy="92" r=".8" fill="#f2c14e" stroke-width=".4"/>
+    <g transform="translate(0 0.50) rotate(0.75 39 64)">
+    <circle cx="51.5" cy="63" r="2.3" fill="#4a8e46"/>
+    </g>
+    <polyline points="42,64.5 43.41,76.92 36.0,86.99" fill="none" stroke="#1f2b2f" stroke-width="6.9"/>
+    <polyline points="42,64.5 43.41,76.92 36.0,86.99" fill="none" stroke="#4a6d99" stroke-width="5.5"/>
+    <polyline points="42,64.5 43.41,76.92 36.0,86.99" fill="none" stroke="#7f9fc8" stroke-width="1.38" opacity=".6" transform="translate(0 -1.38)"/>
+    <g transform="translate(36.00 86.99) rotate(2.50)">
+      <path d="M-4 -6 L3.5 -6 L4 1 Q10 2 11.5 5 L11.5 6 L1 6 L.5 7.5 L-4 7.5 L-4.5 2 Z" fill="url(#leather)"/>
+      <path d="M-3 -4.5 L-.3 -1.8 L2.5 -4.5" fill="none" stroke="#f0c48a" stroke-width=".5"/>
+      <path d="M-4.3 5 L-6.3 5" fill="none" stroke="#9aa3a8" stroke-width=".8"/>
+      <circle cx="-7.2" cy="5" r="1.1" fill="#d5dade" stroke-width=".4"/>
+    </g>
+    <g transform="translate(0 0.50) rotate(0.75 39 64)">
+    <path d="M34 42 Q46 39.5 50 47 L49 66 L33 66 Q31 53 34 42 Z" fill="url(#shirt)"/>
+    <path d="M34 42 Q41 40.5 45 43 L46 64.5 L33.4 65 Q31.5 53 34 42 Z" fill="url(#leather)"/>
+    <path d="M44.6 44 L45.4 63.5" fill="none" stroke="#f0c48a" stroke-width=".5" stroke-dasharray="1 .8"/>
+    <path d="M41 48.4 L41.65 50.11 L43.47 50.2 L42.05 51.34 L42.53 53.1 L41 52.1 L39.47 53.1 L39.95 51.34 L38.53 50.2 L40.35 50.11 Z" fill="url(#gold)" stroke-width=".45"/>
+    <rect x="32.6" y="58.5" width="16.6" height="3.4" rx=".7" fill="#5b3f2e"/>
+    <ellipse cx="46" cy="60.2" rx="2.8" ry="2.2" fill="url(#gold)" stroke-width=".5"/>
+    <path d="M47 39.5 L53 41 L52 45 L46 44 Z" fill="#5fae5a"/>
+    <path d="M43.5 42 Q50 44.8 54.5 42.5 L53 46.5 L50 51.5 L47.5 45.5 Z" fill="#c23b3b"/>
+    <circle cx="47" cy="43.6" r=".45" fill="#fff" stroke="none"/>
+    <circle cx="50" cy="45" r=".45" fill="#fff" stroke="none"/>
+    <circle cx="52.5" cy="44.2" r=".45" fill="#fff" stroke="none"/>
+    <circle cx="50.3" cy="48" r=".45" fill="#fff" stroke="none"/>
+    <g transform="rotate(2.56 49 42)">
+    <g transform="translate(0 2)">
+      <path d="M40 22 Q42 12 52 13 Q59 14 60.5 22 Q61.5 25.5 61 27 L63.2 28.6 Q63.5 30 61.6 30.4 Q62 35 59 38.5 Q54.5 42 50 40.5 Q44 39.5 41.5 34 Q38.5 28 40 22 Z" fill="url(#skin)"/>
+      <path d="M41.5 24 Q40.5 32 44.5 37.5" fill="none" stroke="#3f8540" stroke-width=".8" opacity=".8"/>
+      <path d="M50.5 35 Q53 39.5 57 39.5" fill="none" stroke="#3f8540" stroke-width=".8" opacity=".8"/>
+      <ellipse cx="46.5" cy="29" rx="2.2" ry="3" fill="#5fae5a"/>
+      <path d="M46.2 27.5 Q47.5 29 46.4 30.6" fill="none" stroke="#3f8540" stroke-width=".6"/>
+      <path d="M54.5 31.5 Q59 30.8 61.6 31.5 Q61.6 37 57 37.8 Q54 37 54.5 31.5 Z" fill="#3a1a1f"/>
+      <path d="M55.2 32.4 Q57.5 35 60.5 33.7" fill="none" stroke="#a83a4a" stroke-width=".6"/>
+      <path d="M55.5 31.4 L56.5 33.2 L57.5 31.2 Z M58.3 31.1 L59.3 33 L60.3 31.1 Z" fill="#fffbe8" stroke-width=".4"/>
+      <path d="M56.5 37.6 L57.4 36 L58.3 37.4 Z" fill="#fffbe8" stroke-width=".4"/>
+      <path d="M51 24 L46.5 26" fill="none" stroke="#0d0d14" stroke-width="1"/>
+      <path d="M50.8 20.5 L61.2 20.5 Q61.8 26.5 57 27.5 Q52 27.6 50.8 20.5 Z" fill="url(#shades)"/>
+      <path d="M53 22 L55.6 22 M58.2 22.2 L59.6 24" fill="none" stroke="#fff" stroke-width=".6" opacity=".9"/>
+      <path d="M40 15.5 Q39 3 48 2 Q51 4 54 2 Q62 3 61.5 14 Q50 12 40 15.5 Z" fill="url(#hat)"/>
+      <path d="M50.5 4 Q51 8 50.8 12.5" fill="none" stroke="#4a2a14" stroke-width=".6"/>
+      <path d="M40.2 13.4 Q50 10 61.5 12 L61.5 14 Q50 12 40 15.5 Z" fill="#4a2a14"/>
+      <path d="M31 18 Q50 10 70 13.5 Q72 15.5 68.5 16.5 Q50 14.5 33.5 21 Q30 20.5 31 18 Z" fill="url(#hat)"/>
+      <path d="M34 18.3 Q50 12 67 14.3" fill="none" stroke="#d29a5c" stroke-width=".7" opacity=".9"/>
+      <path d="M42 6 Q44 3.5 47.5 3.2" fill="none" stroke="#d29a5c" stroke-width=".8" opacity=".9"/>
+    </g>
+    </g>
+    <g transform="rotate(-4.00 57 60)">
+    <path d="M59 49 L55 49.5 L57 51.5 L53.5 53 L55.5 55 L52.5 57 L55 59 L56 60 Z" fill="#f2c14e"/>
+    <path d="M60 49.5 L60.4 45.3 L63 48.5 Z" fill="url(#horse)"/>
+    <path d="M55 60 Q54 52 59 49 Q62 47 66 49 L73 53 Q75.5 56 72.5 58 L66 57.5 Q63 60 61 63 Z" fill="url(#horse)"/>
+    <path d="M58 51.5 Q61 49 64.5 49.8" fill="none" stroke="#f3c993" stroke-width=".7" opacity=".9"/>
+    <path d="M67.7 50.6 L66.6 57.6" fill="none" stroke="#c23b3b" stroke-width="1"/>
+    <circle cx="64.6" cy="52" r="1.1" fill="#1a1a1a" stroke="none"/>
+    <circle cx="64.9" cy="51.7" r=".35" fill="#fff" stroke="none"/>
+    <circle cx="72" cy="55.3" r=".5" fill="#4a2a14" stroke="none"/>
+    </g>
+    <g transform="rotate(-2.12 45 45)">
+    <path d="M41 43 Q46.5 41.5 49 46 L47 50 Q43 49.5 41 46.5 Z" fill="url(#shirt)"/>
+    <polyline points="45.5,46.5 55,50 65.5,46.5" fill="none" stroke="#1f2b2f" stroke-width="5.199999999999999"/>
+    <polyline points="45.5,46.5 55,50 65.5,46.5" fill="none" stroke="#5fae5a" stroke-width="3.8"/>
+    <polyline points="45.5,46.5 55,50 65.5,46.5" fill="none" stroke="#9ce08b" stroke-width="0.95" opacity=".6" transform="translate(0 -0.95)"/>
+    <path d="M67.3 48.5 L67.3 41.5 M67.3 41.5 L64.6 36.6 M67.3 41.5 L70 37" fill="none" stroke="#1f2b2f" stroke-width="2.5"/>
+    <path d="M67.3 48.5 L67.3 41.5 M67.3 41.5 L64.6 36.6 M67.3 41.5 L70 37" fill="none" stroke="#a0663a" stroke-width="1.3"/>
+    <path d="M64.6 36.8 Q67.3 40 70 37.2" fill="none" stroke="#c23b3b" stroke-width=".8"/>
+    <circle cx="67" cy="45.6" r="2.5" fill="url(#skin)"/>
+    <path d="M68.6 44.3 L69.6 43.6 M68.9 46.3 L70 46.3" fill="none" stroke="#3d7d3a" stroke-width=".6"/>
+    </g>
+    </g>
+  </g>
+  </g>
+</svg>

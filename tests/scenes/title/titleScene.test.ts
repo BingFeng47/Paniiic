@@ -86,8 +86,23 @@ describe('Title_Scene', () => {
     expect(el.classList.contains('crt-on')).toBe(true);
     expect(t.root.children).toHaveLength(1);
 
-    expect([...el.children].map((c) => c.className)).toEqual(['title-night', 'title-card']);
+    expect([...el.children].map((c) => c.className)).toEqual(['title-sky', 'title-night', 'title-card']);
     expect(el.querySelector('.title-night')?.getAttribute('aria-hidden')).toBe('true');
+    // The storm sky is decoration: hidden from screen readers and empty of text.
+    const sky = t.q<HTMLElement>('.title-sky');
+    expect(sky.getAttribute('aria-hidden')).toBe('true');
+    expect(sky.textContent).toBe('');
+    expect([...sky.children].map((c) => c.className)).toEqual([
+      'title-moon',
+      'title-flash title-strike-a',
+      'title-flash title-strike-b',
+      'title-flash title-strike-c',
+      'title-bolt title-strike-a',
+      'title-bolt title-strike-b',
+      'title-bolt title-strike-c',
+      'title-clouds title-clouds-back',
+      'title-clouds title-clouds-front',
+    ]);
 
     const card = t.q<HTMLElement>('.title-card');
     expect([...card.children].map((c) => `${c.tagName.toLowerCase()}.${c.className}`)).toEqual([

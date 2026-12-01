@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="95" viewBox="0 0 80 95">
+  <defs>
+    <!-- Skin -->
+    <radialGradient id="skin" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#8fd47f"/>
+      <stop offset=".6" stop-color="#5fae5a"/>
+      <stop offset="1" stop-color="#3f8540"/>
+    </radialGradient>
+    <linearGradient id="skinFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f9a4b"/>
+      <stop offset="1" stop-color="#357035"/>
+    </linearGradient>
+    <!-- Hood / cloth -->
+    <radialGradient id="hood" cx="40%" cy="25%" r="80%">
+      <stop offset="0" stop-color="#5fb3bd"/>
+      <stop offset=".55" stop-color="#3a8a96"/>
+      <stop offset="1" stop-color="#235e68"/>
+    </radialGradient>
+    <linearGradient id="cape" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a8a96"/>
+      <stop offset="1" stop-color="#1c4f58"/>
+    </linearGradient>
+    <linearGradient id="tunic" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2f7681"/>
+      <stop offset=".6" stop-color="#48a0ab"/>
+      <stop offset="1" stop-color="#357f8a"/>
+    </linearGradient>
+    <linearGradient id="mantle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#55aab4"/>
+      <stop offset="1" stop-color="#2c6f7a"/>
+    </linearGradient>
+    <!-- Leather / pants -->
+    <linearGradient id="pants" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#55392a"/>
+      <stop offset=".55" stop-color="#7a563f"/>
+      <stop offset="1" stop-color="#5e4030"/>
+    </linearGradient>
+    <linearGradient id="boot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6e4b36"/>
+      <stop offset="1" stop-color="#3a261b"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b07ab2"/>
+      <stop offset="1" stop-color="#6e4470"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".7" stop-color="#f3eed6"/>
+      <stop offset="1" stop-color="#c9c3a4"/>
+    </radialGradient>
+  </defs>
+  <g transform="matrix(-1 0 0 1 80 0)">
+
+
+  <!-- Ground shadow -->
+  <ellipse cx="40" cy="95.5" rx="20" ry="2.2" fill="#000" opacity=".15"/>
+
+  <g stroke="#1f2b2f" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round">
+
+    <g transform="translate(0 0.50) rotate(1.25 39 63)">
+    <g transform="rotate(2.12 38 43)">
+    <!-- Far arm -->
+    <path d="M38 42 L46 47 L55 43.5 L56.5 46.5 L46.5 51 L36.5 46 Z" fill="url(#skinFar)"/>
+    <path d="M49.5 44.2 L53.8 42.6 L55.4 46 L51 47.8 Z" fill="#4a3022"/>
+    <path d="M55 43 Q59 41.5 60.5 43.5 L62.5 43 L61 45 L62.5 46.5 L60 46.5 L60.5 48 L58 47 Q56 48 55.5 46.5 Z" fill="url(#skinFar)"/>
+
+    </g>
+    </g>
+    <polyline points="37,63.5 47.35,72.17 40.34,81.91" fill="none" stroke="#1f2b2f" stroke-width="7.4"/>
+    <polyline points="37,63.5 47.35,72.17 40.34,81.91" fill="none" stroke="#4a3326" stroke-width="6"/>
+    <g transform="translate(40.34 81.91) rotate(15.08)">
+      <path d="M-4 -2 L4 -2 L5 4.5 Q11 5.5 11.5 9.5 L-5.5 9.5 Q-6.5 4 -4 -2 Z" fill="#3a261b"/>
+      <path d="M-5 -3.5 L5 -3.5 L5.5 .5 L3.5 -.5 L1.5 1.5 L-.5 -.5 L-2.5 1.5 L-5 0 Z" fill="#553828"/>
+    </g>
+    <g transform="translate(0 0.50) rotate(1.25 39 63)">
+    <g transform="rotate(1.41 40 37)">
+    <!-- ===== CAPE (behind torso) ===== -->
+    <path d="M41 36 Q27 40 21 58 Q17.5 69 16 79.5 L19.5 76.5 L22.5 80.5 L26 76.5 L29.5 79.5 L32.5 75 L36 72.5 L39 52 Z" fill="url(#cape)"/>
+    <!-- cape fold lines -->
+    <path d="M30 46 Q24 60 22.5 74 M35 48 Q30 60 29 74" fill="none" stroke="#173f47" stroke-width=".6" opacity=".7"/>
+    <path d="M26.5 50 Q23 58 21.5 66" fill="none" stroke="#6cc0ca" stroke-width=".6" opacity=".6"/>
+
+    </g>
+    </g>
+    <g transform="translate(0 0.50) rotate(1.25 39 63)">
+    <!-- ===== TORSO ===== -->
+    <path d="M34 40 Q46 37.5 49 46 L48 66 L33 66 Q31 52 34 40 Z" fill="url(#tunic)"/>
+    <!-- tunic shading under mantle -->
+    <path d="M33.5 47 Q41 50 48.6 48 L48.5 51 Q41 53 33.2 50.5 Z" fill="#000" opacity=".18" stroke="none"/>
+
+    </g>
+    <polyline points="41,63.5 43.43,76.78 34.25,84.51" fill="none" stroke="#1f2b2f" stroke-width="7.4"/>
+    <polyline points="41,63.5 43.43,76.78 34.25,84.51" fill="none" stroke="#6b4a35" stroke-width="6"/>
+    <polyline points="41,63.5 43.43,76.78 34.25,84.51" fill="none" stroke="#9a7457" stroke-width="1.50" opacity=".6" transform="translate(0 -1.50)"/>
+    <g transform="translate(34.25 84.51) rotate(2.50)">
+      <path d="M-4 -2 L4 -2 L5 4.5 Q11 5.5 11.5 9.5 L-5.5 9.5 Q-6.5 4 -4 -2 Z" fill="url(#boot)"/>
+      <path d="M5.5 5.5 Q9 6 10 8" fill="none" stroke="#8a6248" stroke-width=".6"/>
+      <path d="M-5 -3.5 L5 -3.5 L5.5 .5 L3.5 -.5 L1.5 1.5 L-.5 -.5 L-2.5 1.5 L-5 0 Z" fill="#7a563f"/>
+    </g>
+    <g transform="translate(0 0.50) rotate(1.25 39 63)">
+    <!-- Belt + thigh pouch -->
+    <path d="M32.6 57.5 L48.4 57 L48.3 61 L32.9 61.5 Z" fill="#6b4a35"/>
+    <rect x="44.5" y="57.2" width="3.6" height="3.6" rx=".5" fill="#d6b273" stroke="#7a5a2c" stroke-width=".5"/>
+    <rect x="35.5" y="61" width="5" height="6.5" rx="1" fill="#5b3f2e"/>
+    <path d="M35.5 63 L40.5 63" stroke="#3a261b" stroke-width=".5"/>
+
+    <!-- ===== MANTLE / COLLAR ===== -->
+    <path d="M31 38.5 Q42 33.5 52.5 39.5 L51 44 L48 47.5 L45 45.5 L41.5 49.5 L38 46.5 L34.5 49 L32.5 45.5 L29.5 46 Z" fill="url(#mantle)"/>
+    <path d="M44 41 L49 39 L47.5 44 Z M36 42 L39.5 40 L39.5 45 Z" fill="url(#leaf)" stroke-width=".5"/>
+
+    <g transform="rotate(3.41 44 40)">
+    <!-- ===== HEAD ===== -->
+    <!-- Leaf spikes on hood -->
+    <path d="M36 13 Q28.5 8 27.5 1.5 Q34 4.5 39.5 10.5 Z" fill="url(#leaf)"/>
+    <path d="M40 11 Q37.5 4 40.5 0.8 Q44 4.5 44 10.5 Z" fill="url(#leaf)"/>
+    <path d="M44.5 11 Q47.5 4 53 2 Q51.5 8.5 47 12.5 Z" fill="url(#leaf)"/>
+
+    <!-- Hood -->
+    <path d="M29.5 30 Q27.5 12 41.5 9 Q54 7.5 57.5 17.5 Q59 26 56.5 36 Q50 42.5 40 42.5 Q31.5 40.5 29.5 30 Z" fill="url(#hood)"/>
+    <!-- hood opening (shadowed interior) -->
+    <path d="M47 13.5 Q57 12.5 60 20 L58.5 38 Q53 42.5 47.5 41 Q44 28 47 13.5 Z" fill="#163e46"/>
+
+    <!-- Face (profile, facing right) -->
+    <path d="M49 16 Q57.5 15 60.5 22 Q61.5 25.5 61 27 L63.2 28.6 Q63.5 30 61.6 30.4 Q62 35 59 38.5 Q54.5 42 50 40.5 Q46.5 30 49 16 Z" fill="url(#skin)"/>
+    <!-- cheek / jaw shading -->
+    <path d="M50 34 Q53 39 57 39" fill="none" stroke="#3f8540" stroke-width=".8" opacity=".8"/>
+    <!-- Mouth -->
+    <path d="M54.5 31.5 Q59 30.8 61.6 31.5 Q61.6 37 57 37.8 Q54 37 54.5 31.5 Z" fill="#3a1a1f"/>
+    <path d="M55.2 32.4 Q57.5 35 60.5 33.7" fill="none" stroke="#a83a4a" stroke-width=".6"/>
+    <path d="M55.5 31.4 L56.5 33.2 L57.5 31.2 Z M58.3 31.1 L59.3 33 L60.3 31.1 Z" fill="#fffbe8" stroke-width=".4"/>
+    <path d="M56.5 37.6 L57.4 36 L58.3 37.4 Z" fill="#fffbe8" stroke-width=".4"/>
+    <!-- Bulging eye -->
+    <ellipse cx="56" cy="23.5" rx="3.6" ry="4" fill="url(#eye)"/>
+    <circle cx="58" cy="23.8" r="1.2" fill="#1a1a1a" stroke="none"/>
+    <circle cx="58.4" cy="23.3" r=".4" fill="#ffffff" stroke="none"/>
+    <!-- Brow -->
+    <path d="M51.5 18.3 Q56 17.5 60.3 20.2 L59.5 21.4 Q55.5 19.8 52 20.4 Z" fill="#5b3f2e"/>
+    <!-- hood rim overlapping face -->
+    <path d="M47.5 13.5 Q44.5 28 48.5 41.5" fill="none" stroke="#5fb3bd" stroke-width="1.6"/>
+    <!-- hood highlight -->
+    <path d="M34 18 Q37 12 44 11" fill="none" stroke="#9ad6dc" stroke-width="1" opacity=".7"/>
+    <!-- hood crack/wear lines -->
+    <path d="M33 27 L36 29 L35 32 M39 20 L41 23" fill="none" stroke="#235e68" stroke-width=".5"/>
+
+    </g>
+    <g transform="rotate(-2.12 42 44)">
+    <!-- ===== NEAR ARM (front) ===== -->
+    <!-- sleeve -->
+    <path d="M39 41.5 Q44 41 46.5 45 L44.5 49 Q40.5 48.5 38 45.5 Z" fill="#5b3f2e"/>
+    <!-- arm -->
+    <path d="M44 45 L50.5 51.5 L59 49 L60 52.5 L50.5 55.5 L42.5 48.5 Z" fill="url(#skin)"/>
+    <path d="M45.5 46.5 L50.5 51.5 L58.5 49.3" fill="none" stroke="#9ce08b" stroke-width=".7" opacity=".9"/>
+    <!-- bracer -->
+    <path d="M53 50.4 L57.6 49.2 L58.7 52.8 L54 54 Z" fill="#6b4a35"/>
+    <path d="M55 50 L58 45.5 L57.5 50 Z" fill="url(#leaf)" stroke-width=".5"/>
+    <!-- clawed hand -->
+    <path d="M58.5 48.6 Q63 47 65 49.3 L68 48.8 L66 51 L68 53 L65 52.8 L65.8 55 L63 53.7 Q60.5 55 59.6 52.8 Z" fill="url(#skin)"/>
+    <path d="M61 51.6 Q63 52 64.5 51" fill="none" stroke="#3f8540" stroke-width=".5"/>
+    </g>
+    </g>
+  </g>
+  </g>
+</svg>

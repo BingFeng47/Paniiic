@@ -3,11 +3,11 @@
 //
 // Mob and Glob walks store a `stride` (Lane_Units covered per walk loop) instead of a fixed fps;
 // their fps is derived from the lane balance speed, `fps = speed × frames / stride`, so a speed
-// change in src/game/balance/ keeps the feet planted (Req 4.1). The starting strides are chosen
-// so every derived fps equals today's ANIMATION_FPS.walk, so nothing moves until the art lands.
+// change in src/game/balance/ keeps the feet planted (Req 4.1). Mob strides and frame counts are
+// tuned to the team's 8-frame walk art; the Glob still uses the starting value.
 import { DEFAULT_LANE_BALANCE } from '../../game/balance/lane';
 import type { EnemyKind } from '../../game/laneTypes';
-import { ANIMATION_FPS, ENTITY_LOOKS, LOOPING, type AnimationName, type SpriteEntity } from './entities';
+import { ANIMATION_FPS, drawScale, ENTITY_LOOKS, LOOPING, type AnimationName, type SpriteEntity } from './entities';
 
 export interface AnimationSpec {
   readonly fps: number;
@@ -28,15 +28,37 @@ const SUGGESTED_FRAMES: Readonly<Record<AnimationName, number>> = Object.freeze(
   use: 3,
 });
 
-/** Lane_Units per walk loop. Starting values: speed × 4 frames / 8 fps. */
-export const WALK_STRIDE: Readonly<Record<EnemyKind, number>> = Object.freeze({
-  default: 20,
-  fast: 55,
-  tank: 12,
-  ranged: 20,
-  boss: 13,
+/** Frames per walk loop: the team's Mob walks have 8 frames; the Glob keeps the default 4. */
+export const WALK_FRAMES: Readonly<Record<EnemyKind, number>> = Object.freeze({
+  default: 8,
+  fast: 8,
+  tank: 8,
+  ranged: 8,
+  boss: 8,
+  glob: SUGGESTED_FRAMES.walk,
+});
+/**
+ * Lane_Units per walk loop at Hit_Box height. Mob values match the team's walk art so the planted
+ * foot stays put: each loop slides both feet back once (basic 17 + 17, quick 26 + 25.5, tough
+ * 9 + 8, cowboy 16 + 16, boss 14 + 14 viewBox units, from build_walk.py), and the 95-unit-tall
+ * viewBox is drawn at the Mob's height, so stride = slides × height / 95. The Glob keeps
+ * speed × 4 frames / 8 fps.
+ */
+const ART_STRIDE: Readonly<Record<EnemyKind, number>> = Object.freeze({
+  default: 25.8,
+  fast: 26,
+  tank: 17.2,
+  ranged: 25.6,
+  boss: 44.2,
   glob: 75,
 });
+
+/** Lane_Units per walk loop as drawn: the art stride times the draw scale (bigger art, longer steps). */
+export const WALK_STRIDE: Readonly<Record<EnemyKind, number>> = Object.freeze(
+  Object.fromEntries(
+    (Object.keys(ART_STRIDE) as EnemyKind[]).map((kind) => [kind, ART_STRIDE[kind] * drawScale(kind)]),
+  ) as Record<EnemyKind, number>,
+);
 
 /** Walk fps that covers `stride` Lane_Units per `frames`-frame loop at `speed` Lane_Units/s. */
 export function walkFps(speed: number, frames: number, stride: number): number {
@@ -51,9 +73,10 @@ function spec(entity: SpriteEntity, animation: AnimationName): AnimationSpec {
   const suggestedFrames = SUGGESTED_FRAMES[animation];
   const loop = LOOPING.has(animation);
   if (animation === 'walk' && isEnemyKind(entity)) {
+    const frames = WALK_FRAMES[entity];
     const stride = WALK_STRIDE[entity];
     const speed = DEFAULT_LANE_BALANCE.enemies[entity].speed;
-    return Object.freeze({ fps: walkFps(speed, suggestedFrames, stride), loop, suggestedFrames, stride });
+    return Object.freeze({ fps: walkFps(speed, frames, stride), loop, suggestedFrames: frames, stride });
   }
   return Object.freeze({ fps: ANIMATION_FPS[animation], loop, suggestedFrames });
 }

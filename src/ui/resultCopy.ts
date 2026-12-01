@@ -50,7 +50,12 @@ export const RESULT_COPY = {
     windowTitle: 'Download Complete',
     status: 'Download complete',
     savedTo: 'Saved to C:\\DOWNLOADS\\',
-    headline: 'Welcome to the Internet!',
+    /**
+     * The win headline, one sentence split across the banner's three letterings (caps, script,
+     * caps) with the pumpkin between the second and third. Screen readers get the parts joined
+     * by single spaces.
+     */
+    headline: { safe: "You're safe", forNow: 'for now,', notForever: 'but not forever' },
     file: 'funny_cats_1998.avi',
     fileNote: '2,048 KB received. No bite marks found.',
   },

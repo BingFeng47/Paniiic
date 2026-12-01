@@ -7,7 +7,12 @@
  * DOM contract, Title_Scene (src/scenes/title/titleScene.ts):
  *
  *   div.scene.scene-title.crt-on
- *     div.title-night                     aria-hidden; moon, poles, wires and hill in CSS only
+ *     div.title-sky                       aria-hidden; the storm, CSS only
+ *       div.title-moon
+ *       div.title-flash.title-strike-a|b|c    sky glow per lightning strike
+ *       div.title-bolt.title-strike-a|b|c     ::before trunk + ::after branch
+ *       div.title-clouds.title-clouds-back + div.title-clouds.title-clouds-front
+ *     div.title-night                     aria-hidden; poles, wires and hill in CSS only
  *     div.title-card
  *       h1.title-wordmark[data-text]      ::after repeats data-text as the red ghost copy
  *       p.title-subtitle
@@ -47,11 +52,247 @@
   -webkit-user-select: none;
 }
 
-/* ---- Night scenery: moon, two telephone poles, a hill and two sagging wires ------------------ */
+/* ---- Storm sky: moon, lightning and drifting clouds, behind the scenery ----------------------- */
 
 /*
- * Layers paint first-on-top: the hill hides the pole feet, the crossbars sit on the poles and the
- * moon glows behind everything. Positions are logical Screen pixels (1024 × 768).
+ * Paint order inside .title-sky: the moon, the sky flashes, the bolts, then two cloud banks, so
+ * each bolt drops out of the clouds. .title-night comes next in the DOM, so the poles, wires and
+ * hill stay black silhouettes in front of every flash, and the title card is never lit.
+ *
+ * One storm cycle is 7.5 s with three strikes (a, b, c) at 0 s, 2.3 s and 5.0 s into it, so a
+ * strike comes every 2.3–2.7 s. Each strike is a double pulse inside 150 ms and then darkness,
+ * which keeps it at two flashes per second at most. The first strike waits for the CRT power-on.
+ */
+.scene-title {
+  --title-storm-cycle: 7.5s;
+  --title-storm-delay: 1.2s;
+}
+
+.title-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.title-moon,
+.title-flash {
+  position: absolute;
+  inset: 0;
+}
+
+.title-moon {
+  background:
+    radial-gradient(
+      circle 44px at 800px 132px,
+      var(--c-titlescreen-moon) 96%,
+      var(--c-transparent) 100%
+    ),
+    radial-gradient(circle 150px at 800px 132px, var(--c-titlescreen-moon), var(--c-transparent));
+}
+
+/* A glow where the bolt leaves the clouds, over a faint wash of the whole sky. */
+.title-flash {
+  opacity: 0;
+  animation: title-flash var(--title-storm-cycle) linear infinite;
+}
+
+.title-flash.title-strike-a {
+  background:
+    radial-gradient(ellipse 460px 320px at 250px 110px, var(--c-titlescreen-flash), var(--c-transparent) 70%),
+    var(--c-titlescreen-flash-wash);
+  animation-delay: var(--title-storm-delay);
+}
+
+.title-flash.title-strike-b {
+  background:
+    radial-gradient(ellipse 460px 320px at 790px 130px, var(--c-titlescreen-flash), var(--c-transparent) 70%),
+    var(--c-titlescreen-flash-wash);
+  animation-delay: calc(var(--title-storm-delay) + 2.3s);
+}
+
+.title-flash.title-strike-c {
+  background:
+    radial-gradient(ellipse 420px 300px at 60px 100px, var(--c-titlescreen-flash), var(--c-transparent) 70%),
+    var(--c-titlescreen-flash-wash);
+  animation-delay: calc(var(--title-storm-delay) + 5s);
+}
+
+/*
+ * A jagged bolt, 110 × 640 px, that tapers from 6 px to 2.5 px, with one side branch. The glow
+ * sits on the box so it follows the clipped shapes of ::before (trunk) and ::after (branch).
+ */
+.title-bolt {
+  position: absolute;
+  width: 110px;
+  height: 640px;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px var(--c-titlescreen-bolt-glow))
+    drop-shadow(0 0 12px var(--c-titlescreen-bolt-glow));
+  animation: title-bolt var(--title-storm-cycle) linear infinite;
+}
+
+.title-bolt::before,
+.title-bolt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--c-titlescreen-bolt);
+}
+
+.title-bolt::before {
+  clip-path: polygon(
+    92px 0, 77px 60px, 95px 95px, 63.5px 170px, 79.5px 205px, 48px 290px, 68px 330px,
+    36px 420px, 54px 455px, 28.5px 540px, 42.5px 580px, 23px 640px,
+    25.5px 640px, 45.5px 580px, 31.5px 540px, 58px 455px, 40px 420px, 72px 330px,
+    52px 290px, 84.5px 205px, 68.5px 170px, 100.5px 95px, 83px 60px, 98px 0
+  );
+}
+
+.title-bolt::after {
+  clip-path: polygon(
+    64px 172px, 38px 216px, 45px 242px, 16px 304px,
+    18.5px 304px, 48px 241px, 41px 215px, 68px 173px
+  );
+}
+
+.title-bolt.title-strike-a {
+  left: 170px;
+  top: 60px;
+  animation-delay: var(--title-storm-delay);
+}
+
+.title-bolt.title-strike-b {
+  left: 740px;
+  top: 80px;
+  transform: scaleX(-1);
+  animation-delay: calc(var(--title-storm-delay) + 2.3s);
+}
+
+.title-bolt.title-strike-c {
+  left: 0;
+  top: 50px;
+  transform: scaleX(-1);
+  animation-delay: calc(var(--title-storm-delay) + 5s);
+}
+
+/*
+ * Two cloud banks made of soft puffs, each a 1,024 px tile drawn twice across a 2,048 px strip.
+ * Sliding the strip left by one tile loops without a seam. The back bank is lighter and slower.
+ * Both light up with every strike.
+ */
+.title-clouds {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(2 * var(--screen-w));
+  height: 320px;
+  background-size: var(--screen-w) 320px;
+  background-repeat: repeat-x;
+}
+
+.title-clouds-back {
+  background-image:
+    radial-gradient(ellipse 130px 38px at 150px 70px, var(--c-titlescreen-cloud-back) 40%, var(--c-transparent)),
+    radial-gradient(ellipse 150px 42px at 260px 95px, var(--c-titlescreen-cloud-back) 40%, var(--c-transparent)),
+    radial-gradient(ellipse 110px 34px at 380px 60px, var(--c-titlescreen-cloud-back) 40%, var(--c-transparent)),
+    radial-gradient(ellipse 140px 40px at 470px 100px, var(--c-titlescreen-cloud-back) 40%, var(--c-transparent)),
+    radial-gradient(ellipse 150px 40px at 640px 75px, var(--c-titlescreen-cloud-back) 40%, var(--c-transparent)),
+    radial-gradient(ellipse 130px 36px at 760px 110px, var(--c-titlescreen-cloud-back) 40%, var(--c-transparent)),
+    radial-gradient(ellipse 120px 36px at 860px 70px, var(--c-titlescreen-cloud-back) 40%, var(--c-transparent));
+  animation:
+    title-cloud-drift 180s linear infinite,
+    title-clouds-lit var(--title-storm-cycle) linear var(--title-storm-delay) infinite;
+}
+
+.title-clouds-front {
+  background-image:
+    radial-gradient(ellipse 140px 34px at 160px 200px, var(--c-titlescreen-cloud-front) 40%, var(--c-transparent)),
+    radial-gradient(ellipse 170px 40px at 330px 235px, var(--c-titlescreen-cloud-front) 40%, var(--c-transparent)),
+    radial-gradient(ellipse 120px 30px at 480px 190px, var(--c-titlescreen-cloud-front) 40%, var(--c-transparent)),
+    radial-gradient(ellipse 180px 40px at 640px 245px, var(--c-titlescreen-cloud-front) 40%, var(--c-transparent)),
+    radial-gradient(ellipse 150px 36px at 790px 210px, var(--c-titlescreen-cloud-front) 40%, var(--c-transparent)),
+    radial-gradient(ellipse 110px 30px at 900px 255px, var(--c-titlescreen-cloud-front) 40%, var(--c-transparent));
+  animation:
+    title-cloud-drift 110s linear infinite,
+    title-clouds-lit var(--title-storm-cycle) linear var(--title-storm-delay) infinite;
+}
+
+@keyframes title-cloud-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-1 * var(--screen-w)));
+  }
+}
+
+/* 30 ms up, a 60 ms dip, back up, then a 340 ms fade. Percentages are of the 7.5 s cycle. */
+@keyframes title-flash {
+  0%,
+  6.5%,
+  100% {
+    opacity: 0;
+  }
+  0.4% {
+    opacity: 1;
+  }
+  1.2% {
+    opacity: 0.25;
+  }
+  2% {
+    opacity: 0.9;
+  }
+}
+
+/* The bolt itself shows only during the two pulses. */
+@keyframes title-bolt {
+  0%,
+  3.2%,
+  100% {
+    opacity: 0;
+  }
+  0.4%,
+  2% {
+    opacity: 1;
+  }
+  1.2% {
+    opacity: 0.1;
+  }
+}
+
+/* The same two pulses for strikes a, b and c (0%, 30.67% and 66.67% of the cycle). */
+@keyframes title-clouds-lit {
+  0%,
+  6.5%,
+  30.67%,
+  37.17%,
+  66.67%,
+  73.17%,
+  100% {
+    filter: brightness(1);
+  }
+  0.4%,
+  2%,
+  31.07%,
+  32.67%,
+  67.07%,
+  68.67% {
+    filter: brightness(2.2);
+  }
+  1.2%,
+  31.87%,
+  67.87% {
+    filter: brightness(1.3);
+  }
+}
+
+/* ---- Night scenery: two telephone poles, a hill and two sagging wires ------------------------ */
+
+/*
+ * Layers paint first-on-top: the hill hides the pole feet and the crossbars sit on the poles.
+ * Positions are logical Screen pixels (1024 × 768).
  */
 .title-night {
   position: absolute;
@@ -79,14 +320,7 @@
     linear-gradient(var(--c-titlescreen-pole), var(--c-titlescreen-pole)) 106px 440px / 10px 328px
       no-repeat,
     linear-gradient(var(--c-titlescreen-pole), var(--c-titlescreen-pole)) 898px 440px / 10px 328px
-      no-repeat,
-    /* moon disc and its halo */
-    radial-gradient(
-      circle 44px at 800px 132px,
-      var(--c-titlescreen-moon) 96%,
-      var(--c-transparent) 100%
-    ),
-    radial-gradient(circle 150px at 800px 132px, var(--c-titlescreen-moon), var(--c-transparent));
+      no-repeat;
 }
 
 /* The wires: bottom borders of half-ellipses, thinning toward the crossbars where they hang. */
@@ -208,15 +442,31 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 20px;
   margin-top: 40px;
 }
 
-.title-button {
-  width: 180px;
-  height: 32px;
+/*
+ * Double-size push buttons: twice the width, height, type and bevel of a .btn. Two classes, so
+ * these win over .btn in desktop.css, which is imported later.
+ */
+.btn.title-button {
+  width: 360px;
+  height: 46px;
+  padding: 0 24px;
+  box-shadow: var(--bevel-button-2x);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 28px;
+}
+
+.btn.title-button:active:not(:disabled):not([aria-disabled='true']) {
+  padding: 2px 22px 0 26px;
+  box-shadow: var(--bevel-button-pressed-2x);
+}
+
+.btn.title-button:focus-visible {
+  outline-width: 2px;
+  outline-offset: -10px;
 }
 
 .title-hint,
@@ -493,11 +743,17 @@
   justify-content: flex-end;
 }
 
-/* ---- Reduced motion: a steady wordmark and a still ghost (crt-on is handled in monitor.css) --- */
+/*
+ * ---- Reduced motion: a steady wordmark, a still ghost, still clouds and no lightning (the bolts
+ * and flashes stay at opacity 0); crt-on is handled in monitor.css ----------------------------
+ */
 
 @media (prefers-reduced-motion: reduce) {
   .title-wordmark,
-  .title-wordmark::after {
+  .title-wordmark::after,
+  .title-flash,
+  .title-bolt,
+  .title-clouds {
     animation: none;
   }
 }

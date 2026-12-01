@@ -453,7 +453,7 @@ describe('createLaneView: CCTV camera layer (lane-cctv)', () => {
     view.unmount();
   });
 
-  it('draws the hammer cursor last, after the grade, and never reads pixels back (Req 1.3, 1.4)', () => {
+  it('draws the hammer cursor last, with no colour grade, and never reads pixels back (Req 1.3, 1.4)', () => {
     const { ctx: g, calls } = recordingContext();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(g as never);
     const { laneHost, ctx } = setup();
@@ -469,10 +469,11 @@ describe('createLaneView: CCTV camera layer (lane-cctv)', () => {
 
     expect(calls).not.toContain('getImageData');
     expect(calls).not.toContain('putImageData');
-    const grade = frame.indexOf('set:globalCompositeOperation=color');
+    // The Camera_Grade is tuned off, so the lane keeps its colours: no colour or multiply blend.
+    expect(frame).not.toContain('set:globalCompositeOperation=color');
+    expect(frame).not.toContain('set:globalCompositeOperation=multiply');
     const hammer = frame.lastIndexOf(`fillRect:${ENTITY_LOOKS.hammer.colour}`);
-    expect(grade).toBeGreaterThanOrEqual(0);
-    expect(hammer).toBeGreaterThan(grade);
+    expect(hammer).toBeGreaterThanOrEqual(0);
     // Nothing from the camera (blends, noise images) comes after the cursor.
     const after = frame.slice(hammer + 1);
     expect(after.filter((c) => c === 'drawImage' || c.startsWith('set:globalCompositeOperation=c') || c.startsWith('set:globalCompositeOperation=m'))).toEqual([]);

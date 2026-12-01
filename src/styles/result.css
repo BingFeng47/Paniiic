@@ -9,12 +9,14 @@
  *     div.result-static                    lost only, aria-hidden; `hidden` at the reveal
  *       span.result-static-text            "NO CARRIER"
  *     div.window.is-active.result-window   lost: `hidden` until the reveal
- *       div.title-bar > span.title-bar-text#result-title
+ *       div.title-bar > svg.result-pumpkin (won only) + span.title-bar-text#result-title
  *       div.window-body
  *         won:  p.result-status, div.result-bar, p.result-detail
  *         lost: p.result-message, div.result-bar                          (added at the reveal)
  *         reveal (both, added at the reveal):
  *           h2.result-headline                                           (won only)
+ *             span.result-headline-safe + span.result-headline-for-now
+ *             + svg.result-pumpkin + span.result-headline-not-forever
  *           div.result-file > span.icon + span.result-file-name + span.result-file-note
  *           dl.result-stats > (dt + dd) × 3
  *           div.result-receipt                                           (leaderboard Req 4)
@@ -491,12 +493,306 @@
   }
 }
 
-/* ---- Reduced motion: a still noise frame and a steady "NO CARRIER" ---------------------------- */
+/* ---- Win window: Halloween night ---------------------------------------------------------------- */
+
+/*
+ * Only the won window gets the theme; the lose window keeps the plain grey dialog. The grey
+ * bevelled frame and buttons stay, so it still reads as a Phantom 98 window.
+ */
+.result-screen.is-won .window.result-window {
+  width: 440px;
+}
+
+.result-screen.is-won .window.is-active .title-bar {
+  background: linear-gradient(90deg, var(--c-result-title-from), var(--c-result-title-to));
+}
+
+.result-screen.is-won .title-bar .result-pumpkin {
+  flex: none;
+  width: 19px;
+  height: 15px;
+}
+
+.result-screen.is-won .result-window .window-body {
+  background: linear-gradient(to bottom, var(--c-result-night-top), var(--c-result-night-bottom));
+  box-shadow: var(--bevel-field);
+  color: var(--c-result-night-text);
+}
+
+.result-screen.is-won .result-detail {
+  color: var(--c-result-night-muted);
+}
+
+/* Orange blocks on a night-black track. */
+.result-screen.is-won .result-bar {
+  background: var(--c-result-bar-track);
+  box-shadow: inset 0 0 0 1px var(--c-result-night-edge);
+}
+
+.result-screen.is-won .result-bar-fill {
+  background:
+    linear-gradient(to bottom, var(--c-result-won-fill-shine), var(--c-transparent) 60%),
+    repeating-linear-gradient(
+      to right,
+      var(--c-result-won-fill) 0 10px,
+      var(--c-transparent) 10px 12px
+    );
+  /* The shine layer would fill the 2 px gaps, so the gaps are cut out with a mask instead. */
+  -webkit-mask-image: repeating-linear-gradient(to right, var(--c-black) 0 10px, var(--c-transparent) 10px 12px);
+  mask-image: repeating-linear-gradient(to right, var(--c-black) 0 10px, var(--c-transparent) 10px 12px);
+}
+
+.result-screen.is-won .result-bar-text {
+  color: var(--c-white);
+  text-shadow:
+    1px 0 0 var(--c-lettering-ink),
+    -1px 0 0 var(--c-lettering-ink),
+    0 1px 0 var(--c-lettering-ink),
+    0 -1px 0 var(--c-lettering-ink);
+}
+
+.result-screen.is-won .result-file {
+  background: var(--c-result-night-card);
+  box-shadow: inset 0 0 0 1px var(--c-result-night-edge);
+}
+
+.result-screen.is-won .result-file-name {
+  color: var(--c-result-value);
+}
+
+.result-screen.is-won .result-file-note,
+.result-screen.is-won .result-stats dt {
+  color: var(--c-result-night-muted);
+}
+
+.result-screen.is-won .result-stats dd {
+  color: var(--c-result-value);
+}
+
+.result-screen.is-won .guestbook {
+  border-color: var(--c-lettering-orange-deep);
+}
+
+/* ---- Win banner: "You're safe / for now, / (pumpkin) / but not forever" ----------------------- */
+
+/*
+ * A night-sky panel with a few stars and a candle glow behind the pumpkin. The h2 is a flex
+ * column, so the single-space text nodes between the parts (kept for screen readers) take no
+ * room.
+ */
+.result-screen.is-won .result-headline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4px 0 2px;
+  padding: 10px 8px 12px;
+  overflow: hidden;
+  border: 1px solid var(--c-result-night-edge);
+  background:
+    radial-gradient(circle at 9% 18%, var(--c-result-star) 0 1px, var(--c-transparent) 1.5px),
+    radial-gradient(circle at 22% 64%, var(--c-result-star) 0 1px, var(--c-transparent) 1.5px),
+    radial-gradient(circle at 84% 14%, var(--c-result-star) 0 1.2px, var(--c-transparent) 1.7px),
+    radial-gradient(circle at 92% 58%, var(--c-result-star) 0 1px, var(--c-transparent) 1.5px),
+    radial-gradient(circle at 70% 88%, var(--c-result-star) 0 0.8px, var(--c-transparent) 1.3px),
+    radial-gradient(circle at 14% 90%, var(--c-result-star) 0 0.8px, var(--c-transparent) 1.3px),
+    radial-gradient(ellipse 46% 40% at 50% 62%, var(--c-result-candle), var(--c-transparent)),
+    var(--c-result-night-bottom);
+  font-weight: normal;
+  line-height: 1;
+  text-align: center;
+}
+
+/*
+ * Worn print, like a screen-printed Halloween tee: a fractal-noise SVG punches small holes in
+ * the lettering. The noise is alpha only, so it carries no colour.
+ */
+.result-headline-safe,
+.result-headline-not-forever {
+  font-family: var(--font-lettering-caps);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--c-lettering-orange);
+  text-shadow:
+    1px 1px 0 var(--c-lettering-orange-deep),
+    2px 2px 0 var(--c-lettering-orange-deep),
+    3px 3px 0 var(--c-lettering-ink),
+    -1px -1px 0 var(--c-lettering-ink),
+    1px -1px 0 var(--c-lettering-ink),
+    -1px 1px 0 var(--c-lettering-ink);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='60'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -16 0 0 0 10.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='60'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -16 0 0 0 10.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 150px 60px;
+  mask-size: 150px 60px;
+}
+
+.result-headline-safe {
+  padding: 0 4px 2px;
+  font-size: 32px;
+  transform: rotate(-2deg);
+}
+
+.result-headline-for-now {
+  margin-top: -6px;
+  padding: 0 10px 4px;
+  font-family: var(--font-lettering-script);
+  font-size: 38px;
+  color: var(--c-lettering-script);
+  text-shadow:
+    2px 2px 0 var(--c-lettering-ink),
+    0 0 10px var(--c-lettering-script-glow);
+  transform: rotate(-4deg);
+}
+
+.result-headline .result-pumpkin {
+  width: 136px;
+  height: 102px;
+  margin: -6px 0 -6px;
+  filter: drop-shadow(0 0 10px var(--c-pumpkin-halo));
+  animation: result-pumpkin-bob 3.2s ease-in-out infinite;
+}
+
+.result-headline-not-forever {
+  padding: 0 4px 3px;
+  font-size: 30px;
+  animation: result-shiver 5s linear infinite;
+}
+
+/* The pumpkin bobs; once every five seconds the last line gives a short shiver. */
+@keyframes result-pumpkin-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+
+@keyframes result-shiver {
+  0%,
+  90%,
+  100% {
+    transform: translate(0, 0);
+  }
+  92% {
+    transform: translate(-2px, 1px) rotate(-1deg);
+  }
+  94% {
+    transform: translate(2px, -1px) rotate(1deg);
+  }
+  96% {
+    transform: translate(-1px, 0) rotate(-0.5deg);
+  }
+  98% {
+    transform: translate(1px, 0);
+  }
+}
+
+/* ---- Jack-o'-lantern parts (src/ui/resultPumpkin.ts) ----------------------------------------- */
+
+.result-pumpkin .pumpkin-rib-outer,
+.result-pumpkin .pumpkin-rib-mid,
+.result-pumpkin .pumpkin-rib-centre {
+  stroke: var(--c-pumpkin-edge);
+  stroke-width: 1.2;
+}
+
+.result-pumpkin .pumpkin-rib-outer {
+  fill: var(--c-pumpkin-outer);
+}
+
+.result-pumpkin .pumpkin-rib-mid {
+  fill: var(--c-pumpkin-mid);
+}
+
+.result-pumpkin .pumpkin-rib-centre {
+  fill: var(--c-pumpkin-centre);
+}
+
+.result-pumpkin .pumpkin-glow-core {
+  stop-color: var(--c-pumpkin-glow-core);
+}
+
+.result-pumpkin .pumpkin-glow-mid {
+  stop-color: var(--c-pumpkin-glow-mid);
+}
+
+.result-pumpkin .pumpkin-glow-edge {
+  stop-color: var(--c-pumpkin-glow-edge);
+}
+
+/* The candle inside flickers gently: a slow, low-contrast pulse, never a flash. */
+.result-pumpkin .pumpkin-glow {
+  animation: result-candle 2.6s ease-in-out infinite alternate;
+}
+
+.result-pumpkin .pumpkin-shine {
+  fill: var(--c-pumpkin-shine);
+}
+
+.result-pumpkin .pumpkin-stem {
+  fill: var(--c-pumpkin-stem);
+  stroke: var(--c-pumpkin-vein);
+  stroke-width: 1;
+}
+
+.result-pumpkin .pumpkin-leaf {
+  fill: var(--c-pumpkin-leaf);
+}
+
+.result-pumpkin .pumpkin-leaf-autumn {
+  fill: var(--c-pumpkin-leaf-autumn);
+}
+
+.result-pumpkin .pumpkin-vein,
+.result-pumpkin .pumpkin-vein-autumn,
+.result-pumpkin .pumpkin-vine {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.result-pumpkin .pumpkin-vein {
+  stroke: var(--c-pumpkin-vein);
+  stroke-width: 1;
+}
+
+.result-pumpkin .pumpkin-vein-autumn {
+  stroke: var(--c-pumpkin-vein-autumn);
+  stroke-width: 0.8;
+}
+
+.result-pumpkin .pumpkin-vine {
+  stroke: var(--c-pumpkin-vine);
+  stroke-width: 2.4;
+}
+
+.result-pumpkin .pumpkin-lit {
+  fill: var(--c-pumpkin-lit);
+}
+
+.result-pumpkin .pumpkin-hole {
+  fill: var(--c-pumpkin-hole);
+}
+
+@keyframes result-candle {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- Reduced motion: a still noise frame, a steady "NO CARRIER" and a still pumpkin ----------- */
 
 @media (prefers-reduced-motion: reduce) {
   .result-static,
   .result-static::before,
-  .result-static-text {
+  .result-static-text,
+  .result-headline .result-pumpkin,
+  .result-headline-not-forever,
+  .result-pumpkin .pumpkin-glow {
     animation: none;
   }
 

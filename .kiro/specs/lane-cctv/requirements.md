@@ -57,10 +57,12 @@ so that the lane fits the late-90s horror costume.
 
 #### Acceptance Criteria
 
-1. WHILE a Session is active, THE Lane_View SHALL draw the lane with the Camera_Grade and SHALL
-   draw the Camera_Overlay above the lane drawing.
-2. THE Camera_Overlay SHALL show scanlines, a vignette that darkens the corners, and Grain that
-   changes at least 15 times per second.
+1. WHILE a Session is active, THE Lane_View SHALL draw the Camera_Overlay above the lane drawing.
+   The Camera_Grade is tuned off (`gradeAlpha` and `darken` 0) so the lane keeps its colours;
+   raising either value in `CCTV_TUNING` brings it back.
+2. THE Camera_Overlay SHALL show scanlines and a vignette that darkens the corners. The always-on
+   Grain is tuned off (`grainAlpha` 0); its Noise_Tiles still feed the Signal_Tear,
+   Signal_Dropout, Feed_Startup and NO SIGNAL effects.
 3. THE Lane_View SHALL draw the Grain from at most 4 Noise_Tiles made when the Lane_View mounts,
    and SHALL do no per-pixel work on the full canvas in a frame.
 4. THE Lane_View SHALL draw the hammer cursor and every later weapon cursor above the

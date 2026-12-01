@@ -216,7 +216,30 @@ describe('Property 16', () => {
 });
 
 describe('SPRITE_MODULES', () => {
-  it('is {} while assets/sprites/ is absent', () => {
-    expect(SPRITE_MODULES).toEqual({});
+  interface DirEntry {
+    readonly name: string;
+    isDirectory(): boolean;
+    isFile(): boolean;
+  }
+  interface NodeFs {
+    existsSync(path: string): boolean;
+    readdirSync(path: string, options: { withFileTypes: true }): DirEntry[];
+  }
+
+  /** Every `.svg` under assets/sprites/ as `/assets/sprites/...`; none while the folder is absent. */
+  async function svgsOnDisk(): Promise<string[]> {
+    const fs = (await import('node:fs' as string)) as NodeFs;
+    const walk = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) return walk(path);
+        return entry.isFile() && entry.name.endsWith('.svg') ? [`/${path}`] : [];
+      });
+    return fs.existsSync('assets/sprites') ? walk('assets/sprites') : [];
+  }
+
+  it('has one entry per SVG in assets/sprites/, so it is {} while the folder is absent (Req 13.1, 13.4)', async () => {
+    const files = await svgsOnDisk();
+    expect(Object.keys(SPRITE_MODULES).sort()).toEqual(files.sort());
   });
 });

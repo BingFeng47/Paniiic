@@ -53,7 +53,8 @@ judge them in the game.
 1. WHERE `assets/sprites/` has valid frames for an entity and animation, THE Sprite_Atlas SHALL
    draw those frames and no placeholder for it, as connection-lane Requirement 13.7 requires.
 2. WHERE an entity and animation has no valid team frames, THE Sprite_Atlas SHALL keep drawing its
-   placeholder frames.
+   placeholder frames, except that a Mob (not the Glob) with team `walk` frames SHALL reuse them:
+   all walk frames for `idle`, `attack` and `hit`, and the first walk frame for `die`.
 3. IF a team frame fails to load or rasterize, THEN THE Sprite_Atlas SHALL draw the placeholder
    for that animation, log one warning naming the file, and keep the game running.
 4. THE Art_Integrator SHALL change only files in `src/render/`, the Animation_Table, the Art_List

@@ -1,7 +1,7 @@
 /**
  * Title_Scene (title-and-endings Req 2, 3): the CRT power-on, the "PANIIIC" wordmark, the
- * Play_Button, the Hall of Fame button and the Options_Button over a night scene, with the Theme_Song on the
- * Music_Channel.
+ * Play_Button, the Hall of Fame button and the Options_Button over a stormy night scene (drifting
+ * clouds and a lightning strike every 2–3 s, CSS only), with the Theme_Song on the Music_Channel.
  *
  * Every Play, Options and tick goes through the pure `titleStep` model, and this module only
  * applies the effects it returns (design D2):
@@ -71,6 +71,9 @@ const PASS_TICKS = passTicks(THEME_SCORE);
 
 /** Pass Voices kept for stopping or fading: the current pass and the one that just ended. */
 const KEPT_PASSES = 2;
+
+/** The lightning strikes in the sky; title.css places and times each one (2.3–2.7 s apart). */
+const STRIKES = ['a', 'b', 'c'] as const;
 
 export function createTitleScene({
   audio,
@@ -270,7 +273,17 @@ export function createTitleScene({
       el = h(
         'div',
         { className: 'scene scene-title crt-on' },
-        // Moon, poles and wires are drawn by CSS on this element (title.css).
+        // The storm sky behind the scenery: moon, lightning and drifting clouds (title.css).
+        h(
+          'div',
+          { className: 'title-sky', attrs: { 'aria-hidden': 'true' } },
+          h('div', { className: 'title-moon' }),
+          ...STRIKES.map((id) => h('div', { className: `title-flash title-strike-${id}` })),
+          ...STRIKES.map((id) => h('div', { className: `title-bolt title-strike-${id}` })),
+          h('div', { className: 'title-clouds title-clouds-back' }),
+          h('div', { className: 'title-clouds title-clouds-front' }),
+        ),
+        // Poles, wires and the hill are drawn by CSS on this element, in front of the sky.
         h('div', { className: 'title-night', attrs: { 'aria-hidden': 'true' } }),
         h(
           'div',

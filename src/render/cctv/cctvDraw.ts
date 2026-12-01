@@ -49,35 +49,52 @@ function fillTile(g: CanvasRenderingContext2D, base: readonly [number, number, n
   g.setTransform(base[0], base[1], base[2], base[3], 0, 0);
 }
 
-/** Camera_Grade: `color` blend tint (keeps luminance), then a `multiply` darken (Req 1.1, 1.5). */
-export function drawGrade(g: CanvasRenderingContext2D, rect: LaneRect, colors: CctvColors = DEFAULT_CCTV_COLORS): void {
+/**
+ * Camera_Grade: `color` blend tint (keeps luminance), then a `multiply` darken (Req 1.1, 1.5).
+ * A step whose alpha is 0 in CCTV_TUNING is skipped; both are 0 today, so nothing is drawn.
+ */
+export function drawGrade(
+  g: CanvasRenderingContext2D,
+  rect: LaneRect,
+  colors: CctvColors = DEFAULT_CCTV_COLORS,
+  tuning: { readonly gradeAlpha: number; readonly darken: number } = T,
+): void {
+  if (tuning.gradeAlpha <= 0 && tuning.darken <= 0) return;
   g.save();
-  g.globalCompositeOperation = 'color';
-  g.globalAlpha = T.gradeAlpha;
-  g.fillStyle = colors.grade;
-  g.fillRect(0, 0, rect.width, rect.height);
-  g.globalCompositeOperation = 'multiply';
-  g.globalAlpha = T.darken;
-  g.fillStyle = '#000';
-  g.fillRect(0, 0, rect.width, rect.height);
+  if (tuning.gradeAlpha > 0) {
+    g.globalCompositeOperation = 'color';
+    g.globalAlpha = tuning.gradeAlpha;
+    g.fillStyle = colors.grade;
+    g.fillRect(0, 0, rect.width, rect.height);
+  }
+  if (tuning.darken > 0) {
+    g.globalCompositeOperation = 'multiply';
+    g.globalAlpha = tuning.darken;
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, rect.width, rect.height);
+  }
   g.restore();
 }
 
-/** Grain tile for this tick, then the cached scanline + vignette canvas (Req 1.2, 1.3). */
+/**
+ * Grain tile for this tick (skipped while `grainAlpha` is 0, as it is today), then the cached
+ * scanline + vignette canvas (Req 1.2, 1.3).
+ */
 export function drawOverlay(
   g: CanvasRenderingContext2D,
   rect: LaneRect,
   tiles: Tiles,
   cached: HTMLCanvasElement | null,
   tick: number,
+  grainAlpha: number = T.grainAlpha,
 ): void {
   g.save();
   const base = unshaken(g);
-  if (tiles.length > 0) {
+  if (tiles.length > 0 && grainAlpha > 0) {
     const f = grainFrame(tick);
     const tile = tiles[f.tile % tiles.length];
     if (tile) {
-      g.globalAlpha = T.grainAlpha;
+      g.globalAlpha = grainAlpha;
       fillTile(g, base, tile, 0, 0, rect.width, rect.height, f.dx, f.dy);
     }
   }

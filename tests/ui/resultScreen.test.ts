@@ -130,6 +130,7 @@ describe('Result_Screen: win', () => {
     const windowEl = h.must('.result-window');
     expect(windowEl.hasAttribute('hidden')).toBe(false);
     expect(h.must('#result-title').textContent).toBe(RESULT_COPY.won.windowTitle);
+    expect(h.must('.title-bar svg.result-pumpkin').getAttribute('aria-hidden')).toBe('true');
     expect(h.must('.result-status').textContent).toBe('Download complete');
     expect(h.must('.result-bar-fill').style.width).toBe('100%');
     expect(h.must('.result-bar-text').textContent).toBe('100%');
@@ -148,7 +149,19 @@ describe('Result_Screen: win', () => {
     expect(h.loop.isRunning()).toBe(true);
 
     h.loop.frame(1);
-    expect(h.must('.result-headline').textContent).toBe('Welcome to the Internet!');
+    // The banner reads as one sentence, with the decorative pumpkin hidden from screen readers.
+    const headline = h.must('.result-headline');
+    expect(headline.textContent).toBe("You're safe for now, but not forever");
+    expect(h.must('.result-headline-safe').textContent).toBe("You're safe");
+    expect(h.must('.result-headline-for-now').textContent).toBe('for now,');
+    expect(h.must('.result-headline-not-forever').textContent).toBe('but not forever');
+    const pumpkin = h.must('.result-headline svg.result-pumpkin');
+    expect(pumpkin.getAttribute('aria-hidden')).toBe('true');
+    expect(pumpkin.textContent).toBe('');
+    // The title-bar icon and the banner each draw a pumpkin; their glow gradients need their own ids.
+    const glowIds = [...h.root.querySelectorAll('radialGradient')].map((g) => g.id);
+    expect(glowIds).toHaveLength(2);
+    expect(new Set(glowIds).size).toBe(2);
     expect(h.must('.result-file-name').textContent).toBe('funny_cats_1998.avi');
     expect(h.must('.result-file-note').textContent).toBe(RESULT_COPY.won.fileNote);
     expect(stats(h)).toEqual([
@@ -206,6 +219,7 @@ describe('Result_Screen: loss', () => {
     expect(h.must('.result-bar').getAttribute('aria-valuenow')).toBe('37');
     expect(h.must('.result-file-name').textContent).toBe('SKELETON_DATING_SIM.EXE');
     expect(h.q('.result-headline')).toBeNull();
+    expect(h.q('.result-pumpkin')).toBeNull(); // the Halloween theme is for the win window only
     expect(stats(h)).toEqual([
       [RESULT_COPY.stats.time, '1:30'],
       [RESULT_COPY.stats.integrity, '0%'],

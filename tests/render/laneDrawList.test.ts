@@ -26,7 +26,9 @@ import {
 } from '../../src/render/laneLayout';
 import {
   ATTACK_TICKS,
+  drawScale,
   ENTITY_LOOKS,
+  MOB_DRAW_SCALE,
   type AnimationName,
   type SpriteEntity,
 } from '../../src/render/sprites/entities';
@@ -58,14 +60,14 @@ function expectItemMatchesEnemy(item: DrawItem, enemy: Enemy, state: GameState, 
   expect(item.entity).toBe(enemy.kind);
   expect(item.feet.x).toBe(feet.x);
   expect(item.feet.y).toBe(feet.y);
-  expect(item.height).toBe(enemyStats(lane, enemy.kind).height * layout.scale);
+  expect(item.height).toBe(enemyStats(lane, enemy.kind).height * layout.scale * drawScale(enemy.kind));
 }
 
 describe('buildDrawList', () => {
   it('shows every Enemy where it stands, target on top', () => {
     // Feature: lane-melee, Property 8: Draw list keeps Attackers on their Hit_Box (amends connection-lane Property 13)
     // **Validates: Requirements 7.2**
-    // Property: Req 11.2 every Enemy is drawn with its feet at its Lane_X on the line and its Hit_Box height
+    // Property: Req 11.2 every Enemy is drawn with its feet at its Lane_X on the line and its Hit_Box height × its draw scale
     // Property: Req 11.3 Enemies are drawn in reverse Hit_Priority so the hammer's target is on top
     fc.assert(
       fc.property(
@@ -279,12 +281,35 @@ describe('buildDrawList', () => {
       animation: 'die',
       frame: 0,
       feet: laneToCanvas({ x: 250, y: 0 }, LAYOUT),
-      height: 96 * LAYOUT.scale,
+      height: 96 * LAYOUT.scale * MOB_DRAW_SCALE,
     });
     fx = applyEvents(fx, [], 33, dieTicks);
     expect(buildDrawList({ ...base, tick: 33 }, fx, LAYOUT, frameCount)[2].frame).toBe(3);
     fx = applyEvents(fx, [], 34, dieTicks);
     expect(buildDrawList({ ...base, tick: 34 }, fx, LAYOUT, frameCount)).toHaveLength(2);
+  });
+
+  it('draws the five Mobs 1.5 times their Hit_Box height and the Glob at its Hit_Box height', () => {
+    expect(MOB_DRAW_SCALE).toBe(1.5);
+    const state = {
+      ...laneWith([
+        { kind: 'default', x: 300 },
+        { kind: 'fast', x: 350 },
+        { kind: 'tank', x: 400 },
+        { kind: 'ranged', x: 450 },
+        { kind: 'boss', x: 500 },
+        { kind: 'glob', x: 550 },
+      ]),
+      tick: 1,
+    };
+    const items = buildDrawList(state, EMPTY_EFFECTS, LAYOUT, ONE_FRAME).slice(2);
+    const lane = state.lane!;
+    const heights = Object.fromEntries(items.map((item) => [item.entity, item.height]));
+    const hitBoxHeight = (kind: Enemy['kind']) => enemyStats(lane, kind).height * LAYOUT.scale;
+    for (const kind of ['default', 'fast', 'tank', 'ranged', 'boss'] as const) {
+      expect(heights[kind]).toBe(hitBoxHeight(kind) * 1.5);
+    }
+    expect(heights.glob).toBe(hitBoxHeight('glob'));
   });
 
   it('falls back to `walk` when an Enemy has no sprite for its animation', () => {

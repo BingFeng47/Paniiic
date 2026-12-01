@@ -3,8 +3,8 @@
  * when a Run ends.
  *
  * - `won`: a "Download Complete" window with a full bar plays the Handshake_Chime; at the win
- *   reveal time it adds the "Welcome to the Internet!" headline, `funny_cats_1998.avi`, the run
- *   statistics and the Result_Buttons (Req 9.1, 9.2).
+ *   reveal time it adds the "You're safe for now, but not forever" pumpkin banner,
+ *   `funny_cats_1998.avi`, the run statistics and the Result_Buttons (Req 9.1, 9.2).
  * - `lost`: the Modem_Screech and the Static_Hiss play under a static effect with a blinking
  *   "NO CARRIER" while the window stays hidden; at the lose reveal time the static goes away and
  *   the "Connection Terminated" window shows the message, a bar frozen at the final percentage,
@@ -36,6 +36,7 @@ import type { LeaderboardClient } from '../core/leaderboard';
 import { createGuestbookForm, runEntry } from './guestbook/guestbookForm';
 import type { StorageSource } from './guestbook/guestbookName';
 import { RESULT_COPY } from './resultCopy';
+import { pumpkinArt } from './resultPumpkin';
 import {
   RESULT_SCRIPT,
   resultModel,
@@ -129,6 +130,25 @@ function receipt(score: ScoreBreakdown): HTMLElement {
 }
 
 /**
+ * The win headline banner: "You're safe" in distressed caps, "for now," in script, the
+ * jack-o'-lantern, then "but not forever" in distressed caps. The single-space text nodes make
+ * the heading read as one sentence; the flex layout in result.css does not render them.
+ */
+function wonHeadline(): HTMLElement {
+  const copy = RESULT_COPY.won.headline;
+  return h(
+    'h2',
+    { className: 'result-headline' },
+    h('span', { className: 'result-headline-safe' }, copy.safe),
+    ' ',
+    h('span', { className: 'result-headline-for-now' }, copy.forNow),
+    ' ',
+    pumpkinArt(),
+    h('span', { className: 'result-headline-not-forever' }, copy.notForever),
+  );
+}
+
+/**
  * The parts both outcomes add at the reveal: file, statistics, the Receipt, the Guestbook_Form
  * mount point and the Result_Buttons.
  */
@@ -208,9 +228,7 @@ export function createResultScreen({
     guestbook.mount(guestbookEl);
 
     if (model.outcome === 'won') {
-      bodyEl.append(
-        h('h2', { className: 'result-headline' }, RESULT_COPY.won.headline),
-        ...revealTail(model, score, buttons, guestbookEl),
+      bodyEl.append(wonHeadline(), ...revealTail(model, score, buttons, guestbookEl),
       );
     } else {
       bodyEl.append(
@@ -284,6 +302,7 @@ export function createResultScreen({
         h(
           'div',
           { className: 'title-bar' },
+          won ? pumpkinArt() : null, // a small jack-o'-lantern as the window icon
           h(
             'span',
             { className: 'title-bar-text', attrs: { id: 'result-title' } },

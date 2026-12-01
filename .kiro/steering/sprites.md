@@ -6,7 +6,9 @@ fileMatchPattern: ["assets/**", "src/render/**"]
 # Sprites (one SVG per frame)
 
 The team draws final art as **one SVG file per animation frame**. Until a frame exists, the game
-draws a generated placeholder, so code must never depend on final art being present.
+draws a generated placeholder, so code must never depend on final art being present. Exception: a
+Mob with team `walk` frames reuses them for its undrawn `idle`, `attack`, `hit` and `die` (first
+frame only for `die`), so it never switches between final art and a placeholder box.
 
 ## File convention
 

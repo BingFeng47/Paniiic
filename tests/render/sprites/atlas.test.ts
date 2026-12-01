@@ -145,7 +145,10 @@ describe('createSpriteAtlas', () => {
   it('loads each URL once however often frame() is called (Req 13.6)', async () => {
     const { deps, loaded } = fakeDeps({ tank: { walk: ['/t/00.svg', '/t/01.svg'] } });
     const atlas = createSpriteAtlas(deps);
-    const total = allSlots().reduce((sum, [e, a]) => sum + atlas.frameCount(e, a), 0);
+    // The other tank animations show the tank walk frames and load nothing of their own.
+    const total = allSlots()
+      .filter(([e, a]) => e !== 'tank' || a === 'walk')
+      .reduce((sum, [e, a]) => sum + atlas.frameCount(e, a), 0);
     const pound = () => {
       for (let n = 0; n < 50; n += 1) {
         for (const [entity, animation] of allSlots()) {
@@ -161,14 +164,14 @@ describe('createSpriteAtlas', () => {
     expect(new Set(loaded).size).toBe(total);
   });
 
-  it('team frames for tank/walk replace only that animation (Req 13.7)', async () => {
+  it('team frames for tank/walk replace that animation and nothing outside the tank (Req 13.7)', async () => {
     const team = ['/t/00.svg', '/t/01.svg'];
     const { deps, loaded } = fakeDeps({ tank: { walk: team } });
     const atlas = createSpriteAtlas(deps);
     await atlas.ready();
     expect(atlas.frameCount('tank', 'walk')).toBe(2);
     for (const [entity, animation] of allSlots()) {
-      if (entity === 'tank' && animation === 'walk') continue;
+      if (entity === 'tank') continue; // its other animations reuse the walk (see 'walk reuse')
       expect(atlas.frameCount(entity, animation)).toBe(PLACEHOLDER_FRAME_COUNT[animation]);
     }
     expect(loaded.filter((url) => !url.startsWith('data:'))).toEqual(team);
@@ -181,7 +184,7 @@ describe('createSpriteAtlas', () => {
     for (const url of loads.keys()) settle(url, 'ok');
     await atlas.ready();
     expect(sourceOf(atlas, 'tank', 'walk', 0)).toBe('/t/00.svg');
-    expect(sourceOf(atlas, 'tank', 'idle', 0)).toBe(placeholderFrames('tank', 'idle')[0]);
+    expect(sourceOf(atlas, 'fast', 'walk', 0)).toBe(placeholderFrames('fast', 'walk')[0]);
   });
 
   it('uses team frames for one animation and falls back when one fails', async () => {
@@ -192,11 +195,12 @@ describe('createSpriteAtlas', () => {
     );
     const atlas = createSpriteAtlas(deps);
     expect(atlas.frameCount('tank', 'walk')).toBe(2);
-    expect(atlas.frameCount('tank', 'idle')).toBe(PLACEHOLDER_FRAME_COUNT.idle);
+    expect(atlas.frameCount('tank', 'idle')).toBe(2);
     await atlas.ready();
     expect(atlas.frame('tank', 'walk', 1)).not.toBeNull();
     expect(atlas.frameCount('fast', 'walk')).toBe(PLACEHOLDER_FRAME_COUNT.walk);
     expect(atlas.frame('fast', 'walk', 3)).not.toBeNull();
+    expect(atlas.frameCount('fast', 'idle')).toBe(PLACEHOLDER_FRAME_COUNT.idle);
     expect(warn).toHaveBeenCalledWith('sprite failed: /f/00.svg');
     warn.mockRestore();
   });
@@ -346,12 +350,85 @@ describe('createSpriteAtlas', () => {
     const tankH = defaultTargetHeight('tank');
     expect(sizes).toContainEqual([tankH * 3, tankH]);
     expect(atlas.frame('tank', 'walk', 0)?.aspect).toBe(3);
-    expect(atlas.frame('tank', 'idle', 0)?.aspect).toBeCloseTo(72 / 96, 2);
+    expect(atlas.frame('fast', 'walk', 0)?.aspect).toBeCloseTo(34 / 48, 2);
   });
 
   it('colour() comes from ENTITY_LOOKS', () => {
     const atlas = createSpriteAtlas(fakeDeps({}).deps);
     for (const entity of ENTITIES) expect(atlas.colour(entity)).toBe(ENTITY_LOOKS[entity].colour);
+  });
+});
+
+describe('walk reuse (final-art Req 2.2)', () => {
+  const walk = ['/t/00.svg', '/t/01.svg', '/t/02.svg'];
+
+  it('a Mob with team walk frames shows them for idle, attack and hit, and the first one for die', async () => {
+    const { deps, loads, settle, drawn } = controlledDeps({ tank: { walk } });
+    const atlas = createSpriteAtlas(deps);
+    for (const animation of ['idle', 'attack', 'hit'] as const) expect(atlas.frameCount('tank', animation)).toBe(3);
+    expect(atlas.frameCount('tank', 'die')).toBe(1);
+    // Nothing shows until the whole walk is rasterized, so the reuse never mixes in placeholders.
+    for (const url of loads.keys()) if (url !== '/t/02.svg') settle(url, 'ok');
+    await flush();
+    expect(atlas.frame('tank', 'idle', 0)).toBeNull();
+    settle('/t/02.svg', 'ok');
+    await atlas.ready();
+    for (const animation of ['idle', 'attack', 'hit'] as const) {
+      for (let i = 0; i < 3; i += 1) expect(atlas.frame('tank', animation, i)).toBe(atlas.frame('tank', 'walk', i));
+      expect(atlas.frame('tank', animation, 3)).toBeNull();
+    }
+    expect(sourceOf(atlas, 'tank', 'die', 0)).toBe('/t/00.svg');
+    expect(atlas.frame('tank', 'die', 1)).toBeNull();
+    // Each walk frame is loaded and rasterized once, and no tank placeholder is loaded.
+    expect(drawn.filter((url) => url.startsWith('/t/'))).toEqual(walk);
+    for (const animation of ENTITY_LOOKS.tank.animations) {
+      expect(placeholderFrames('tank', animation).some((url) => loads.has(url))).toBe(false);
+    }
+  });
+
+  it('team frames for an animation win over the walk', () => {
+    const { deps } = controlledDeps({ tank: { walk, die: ['/t/die/00.svg', '/t/die/01.svg'] } });
+    const atlas = createSpriteAtlas(deps);
+    expect(atlas.frameCount('tank', 'die')).toBe(2);
+    expect(atlas.frameCount('tank', 'idle')).toBe(3);
+  });
+
+  it('the Glob keeps its placeholders', async () => {
+    const { deps } = fakeDeps({ glob: { walk: ['/g/00.svg', '/g/01.svg'] } });
+    const atlas = createSpriteAtlas(deps);
+    await atlas.ready();
+    expect(atlas.frameCount('glob', 'walk')).toBe(2);
+    expect(atlas.frameCount('glob', 'die')).toBe(PLACEHOLDER_FRAME_COUNT.die);
+  });
+
+  it('when the walk fails, the animations reusing it fall back to their own placeholders with one warning (Req 2.3)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { deps, loads, settle } = controlledDeps({ tank: { walk } });
+    const atlas = createSpriteAtlas(deps);
+    settle('/t/01.svg', 'fail');
+    await flush();
+    for (const url of loads.keys()) if (!url.startsWith('/t/')) settle(url, 'ok');
+    settle('/t/00.svg', 'ok');
+    settle('/t/02.svg', 'ok');
+    await atlas.ready();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith('sprite failed: /t/01.svg');
+    for (const animation of ENTITY_LOOKS.tank.animations) {
+      const fallback = placeholderFrames('tank', animation);
+      expect(atlas.frameCount('tank', animation)).toBe(fallback.length);
+      for (let i = 0; i < fallback.length; i += 1) expect(sourceOf(atlas, 'tank', animation, i)).toBe(fallback[i]);
+    }
+  });
+});
+
+describe('defaultTargetHeight', () => {
+  it('rasterizes Mobs at their 1.5× draw size so the bigger art stays sharp, and the rest at box size', () => {
+    for (const entity of ['default', 'fast', 'tank', 'ranged', 'boss'] as const) {
+      expect(defaultTargetHeight(entity)).toBe(ENTITY_LOOKS[entity].box.h * 1.5 * 2);
+    }
+    for (const entity of ['glob', 'modem', 'hammer'] as const) {
+      expect(defaultTargetHeight(entity)).toBe(ENTITY_LOOKS[entity].box.h * 2);
+    }
   });
 });
 
@@ -430,7 +507,10 @@ describe('getDefaultAtlas', () => {
     expect(first.frameCount('tank', 'walk')).toBe(2);
     expect(first.frameCount('fast', 'walk')).toBe(PLACEHOLDER_FRAME_COUNT.walk);
     expect(first.frame('tank', 'walk', 0)).toBeNull();
-    const total = allSlots().reduce((sum, [e, a]) => sum + first.frameCount(e, a), 0);
+    // The other tank animations reuse the tank walk and load no images of their own.
+    const total = allSlots()
+      .filter(([e, a]) => e !== 'tank' || a === 'walk')
+      .reduce((sum, [e, a]) => sum + first.frameCount(e, a), 0);
     expect(sources).toHaveLength(total);
     expect(sources).toContain('/built/tank-walk-00.svg');
     expect(sources).not.toContain('/built/fast-walk-01.svg');

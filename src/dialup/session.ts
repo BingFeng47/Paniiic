@@ -67,6 +67,8 @@ export type SessionViewFactory = () => SessionView;
 export interface SessionRegistry {
   readonly views: readonly SessionViewFactory[];
   readonly systems: readonly System[];
+  /** Core balance overrides for every Run the Desktop_Scene starts. Absent means the defaults. */
+  readonly balance?: Partial<CoreBalance>;
 }
 
 /** Starts a loop that calls `onTicks(n)` once per frame; returns a stop function. */

@@ -721,7 +721,7 @@ export const RESULT_COPY = {
     windowTitle: 'Download Complete',
     status: 'Download complete',
     savedTo: 'Saved to C:\\DOWNLOADS\\',
-    headline: 'Welcome to the Internet!',
+    headline: { safe: "You're safe", forNow: 'for now,', notForever: 'but not forever' },
     file: 'funny_cats_1998.avi',
     fileNote: '2,048 KB received. No bite marks found.',
   },
@@ -785,7 +785,7 @@ div.result-screen.is-won|is-lost  role="dialog" aria-modal="true" aria-labelledb
       lost: p.result-message "The connection was terminated by the remote computer."  (reveal)
             div.result-bar (fill width = downloadPercent %) + span "37%"                (reveal)
       reveal (both):
-            h2.result-headline "Welcome to the Internet!"                               (won only)
+            h2.result-headline "You're safe for now, but not forever" + svg pumpkin   (won only)
             div.result-file > iconEl('file') + span.result-file-name + span.result-file-note
             dl.result-stats > (dt + dd) × 3
             div.result-buttons > button.btn.btn-default.result-back "Back to Desktop"

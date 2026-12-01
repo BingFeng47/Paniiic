@@ -300,7 +300,8 @@ the lane dock, so that I can defend the line.
    and voice it added.
 2. WHEN the Lane_View receives a state, THE Lane_View SHALL draw the modem, the phone line, the
    Manhole and every Enemy with its feet at its Lane_X on the phone line and its height equal to
-   its Hit_Box height in canvas pixels.
+   its Hit_Box height in canvas pixels times its draw scale (1.5 for the five Mobs, 1 for the
+   Glob). The draw scale changes the look only; the Hit_Box keeps its balance size.
 3. THE Lane_View SHALL draw Enemies in reverse Hit_Priority, so that the Enemy a click would hit
    is drawn on top.
 4. THE Lane_View SHALL change the Run only by sending input commands through the Session

@@ -13,7 +13,7 @@ import { isAttacker, type Enemy } from '../game/laneTypes';
 import type { GameState } from '../game/types';
 import { animationTicks, hitFlashActive, rumbleJitter, SHAKE_TICKS, type LaneEffects } from './laneEffects';
 import { laneToCanvas, MODEM_AREA_W, type LaneLayout } from './laneLayout';
-import { ATTACK_TICKS, ENTITY_LOOKS, HIT_FLASH_TICKS, type AnimationName, type SpriteEntity } from './sprites/entities';
+import { ATTACK_TICKS, drawScale, ENTITY_LOOKS, HIT_FLASH_TICKS, type AnimationName, type SpriteEntity } from './sprites/entities';
 import { animationSpec } from './sprites/animationTable';
 import { enemyAnimation, frameIndex, type EnemyAnimation } from './sprites/frames';
 
@@ -91,7 +91,8 @@ function item(
  * - Manhole: centred on Lane_Length, box height. Shows `attack` (the rattle) for at least
  *   ATTACK_TICKS after a scheduled spawn, longer if its `attack` animation is longer, else `idle`.
  * - Corpses: `die` aged from the kill tick, at the kill Lane_X.
- * - Enemies: feet at `laneToCanvas({ x, y: 0 })`, height `stats.height × layout.scale`, animation
+ * - Enemies: feet at `laneToCanvas({ x, y: 0 })`, height `stats.height × layout.scale ×
+ *   drawScale(kind)` (Mobs are drawn MOB_DRAW_SCALE times their Hit_Box height), animation
  *   from `enemyAnimation` (plus the Attacker branch). Attackers' feet shift by `attackerOffset`.
  *
  * Works when `state.lane` is absent (core-only runs, or before the first lane tick): the modem and
@@ -151,7 +152,7 @@ export function buildDrawList(
         'die',
         tick - corpse.killTick,
         laneToCanvas({ x: corpse.x, y: 0 }, layout),
-        balance.enemies[corpse.kind].height * layout.scale,
+        balance.enemies[corpse.kind].height * layout.scale * drawScale(corpse.kind),
         frameCount,
       ),
     );
@@ -167,7 +168,7 @@ export function buildDrawList(
         drawable(enemy.kind, animation),
         age,
         laneToCanvas({ x: enemy.x + offset, y: 0 }, layout),
-        balance.enemies[enemy.kind].height * layout.scale,
+        balance.enemies[enemy.kind].height * layout.scale * drawScale(enemy.kind),
         frameCount,
       );
       items.push(hitFlashActive(effects, enemy.id, tick) ? { ...drawn, flash: true } : drawn);

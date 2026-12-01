@@ -11,7 +11,7 @@ effects on/off and screen shake on/off. Settings persist in `localStorage` and f
 defaults when storage is missing or holds bad data.
 
 When a Run ends, the desktop shows a result screen. A win shows the completed download, a
-handshake chime, "Welcome to the Internet!" and the file `funny_cats_1998.avi`. A loss shows a
+handshake chime, the pumpkin banner "You're safe for now, but not forever" and the file `funny_cats_1998.avi`. A loss shows a
 modem screech, static, a "Connection terminated" dialog and the frozen file
 `SKELETON_DATING_SIM.EXE`. Closing the result screen leaves the player on the idle desktop, ready
 to dial again. These endings follow `docs/game-design.md` section 3, chapter 7, and section 1,
@@ -276,7 +276,7 @@ that winning feels like getting online in 1998.
 1. WHEN the Result_Screen opens for the `won` Outcome, THE Result_Screen SHALL show a
    "Download complete" dialog with a full download bar at 100% and play the Handshake_Chime.
 2. WHEN the `won` Result_Screen has been open for the win reveal time in the Result_Script, THE
-   Result_Screen SHALL show the headline "Welcome to the Internet!", the revealed file
+   Result_Screen SHALL show the headline "You're safe for now, but not forever", the revealed file
    `funny_cats_1998.avi`, the run statistics and the Back_Button.
 3. THE Result_Script SHALL set the win reveal time to 1,200 ms.
 

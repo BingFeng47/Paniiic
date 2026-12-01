@@ -88,6 +88,13 @@
   --c-titlescreen-wordmark-ghost: rgba(255, 59, 59, 0.55);
   --c-titlescreen-subtitle: #b9a3d6;
   --c-titlescreen-hint: #6f667c;
+  /* Storm: clouds lit from below by lightning, bolts with a cold glow. */
+  --c-titlescreen-cloud-back: rgba(52, 40, 78, 0.72);
+  --c-titlescreen-cloud-front: rgba(26, 18, 42, 0.92);
+  --c-titlescreen-flash: rgba(196, 184, 255, 0.5);
+  --c-titlescreen-flash-wash: rgba(120, 110, 190, 0.16);
+  --c-titlescreen-bolt: #f4f0ff;
+  --c-titlescreen-bolt-glow: rgba(170, 150, 255, 0.9);
 
   /* ---- Options_Dialog ----------------------------------------------------------------------- */
   --c-options-backdrop: rgba(0, 0, 0, 0.45);
@@ -116,6 +123,43 @@
   --c-power-backdrop: rgba(0, 0, 0, 0.65);
   --c-result-headline: #3b1458;
   --c-result-bar-fill: #3b1458;
+  /* ---- Result_Screen win window: Halloween night with a jack-o'-lantern ----------------------- */
+  --c-result-title-from: #3b1458;
+  --c-result-title-to: #e0731b;
+  --c-result-night-top: #1d0f30;
+  --c-result-night-bottom: #07040c;
+  --c-result-night-text: #f1e9ff;
+  --c-result-night-muted: #a497bd;
+  --c-result-night-edge: #5a3d82;
+  --c-result-night-card: rgba(255, 255, 255, 0.05);
+  --c-result-star: rgba(255, 246, 214, 0.75);
+  --c-result-candle: rgba(255, 150, 40, 0.24);
+  --c-result-bar-track: #120a1d;
+  --c-result-won-fill: #ff8c1a;
+  --c-result-won-fill-shine: #ffc04d;
+  --c-result-value: #ffb347;
+  --c-lettering-orange: #ff9a1f;
+  --c-lettering-orange-deep: #b9470b;
+  --c-lettering-ink: #1a0800;
+  --c-lettering-script: #ffffff;
+  --c-lettering-script-glow: rgba(255, 214, 150, 0.55);
+  --c-pumpkin-outer: #c9561a;
+  --c-pumpkin-mid: #e8731f;
+  --c-pumpkin-centre: #f78d2a;
+  --c-pumpkin-edge: #8f3a0d;
+  --c-pumpkin-glow-core: rgba(255, 224, 102, 0.95);
+  --c-pumpkin-glow-mid: rgba(255, 170, 51, 0.45);
+  --c-pumpkin-glow-edge: rgba(255, 150, 40, 0);
+  --c-pumpkin-shine: rgba(255, 236, 200, 0.45);
+  --c-pumpkin-hole: #4a0d12;
+  --c-pumpkin-lit: #ffd23f;
+  --c-pumpkin-halo: rgba(255, 140, 30, 0.5);
+  --c-pumpkin-stem: #7aa83a;
+  --c-pumpkin-leaf: #8cc152;
+  --c-pumpkin-vein: #4f7a24;
+  --c-pumpkin-leaf-autumn: #e8892c;
+  --c-pumpkin-vein-autumn: #9c4f14;
+  --c-pumpkin-vine: #6f9f3a;
 
   /* ---- Lose static ("NO CARRIER") ------------------------------------------------------------ */
   --c-static-light: #d8d8d8;
@@ -239,6 +283,13 @@
   --bevel-button-pressed:
     inset -1px -1px 0 var(--c-bevel-lightest), inset 1px 1px 0 var(--c-bevel-darkest),
     inset -2px -2px 0 var(--c-bevel-light), inset 2px 2px 0 var(--c-bevel-dark);
+  /* Push button at double size (title menu): the same bevel, 2 px per ring. */
+  --bevel-button-2x:
+    inset -2px -2px 0 var(--c-bevel-darkest), inset 2px 2px 0 var(--c-bevel-lightest),
+    inset -4px -4px 0 var(--c-bevel-dark), inset 4px 4px 0 var(--c-bevel-light);
+  --bevel-button-pressed-2x:
+    inset -2px -2px 0 var(--c-bevel-lightest), inset 2px 2px 0 var(--c-bevel-darkest),
+    inset -4px -4px 0 var(--c-bevel-light), inset 4px 4px 0 var(--c-bevel-dark);
   /* Default button: an extra dark ring around the up bevel. */
   --bevel-button-default:
     inset 0 0 0 1px var(--c-bevel-darkest), inset -2px -2px 0 var(--c-bevel-darkest),
@@ -273,6 +324,9 @@
   --font-bios-size: 26px;
   --font-mono: 'Courier New', Courier, monospace;
   --font-wordmark: 'Trebuchet MS', Verdana, sans-serif;
+  /* Win banner lettering: late-90s system fonts, so no web font is downloaded. */
+  --font-lettering-caps: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', 'Marker Felt', cursive;
+  --font-lettering-script: 'Brush Script MT', 'Snell Roundhand', 'Segoe Script', 'Apple Chancery', cursive;
 
   /* ---- Sizes (logical px, mirror the TS constants) ------------------------------------------ */
   --screen-w: 1024px;

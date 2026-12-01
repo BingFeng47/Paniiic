@@ -1,12 +1,15 @@
 // Sprite_Atlas: for every entity and animation the Lane_View asks for, the team's frames from the
-// Sprite_Manifest when present (Req 13.7), else generated placeholders (Req 13.4). Each frame URL
+// Sprite_Manifest when present (Req 13.7), else generated placeholders (Req 13.4). A Mob with team
+// walk frames reuses them for every animation the team has not drawn yet (final-art Req 2.2), so
+// it never switches between final art and a placeholder box. Each frame URL
 // is loaded and drawn into its own offscreen canvas once (Req 13.6); the view then draws those
 // canvases with `drawImage`. `frame()` is `null` until a frame is rasterized, and the view draws a
 // flat box in the entity colour in its place.
 //
 // Image loading and canvas creation are injected so jsdom tests need neither. `getDefaultAtlas()`
 // wires the real browser versions and is lazy: nothing loads at module import time.
-import { ENTITY_LOOKS, type AnimationName, type SpriteEntity } from './entities';
+import { MOB_KINDS } from '../../game/laneTypes';
+import { drawScale, ENTITY_LOOKS, type AnimationName, type SpriteEntity } from './entities';
 import { buildManifest, type SpriteManifest } from './manifest';
 import { placeholderFrames } from './placeholder';
 import { SPRITE_MODULES } from './spriteModules';
@@ -51,9 +54,9 @@ export interface AtlasDeps {
  */
 export const RASTER_SCALE = 2;
 
-/** Default raster height: the entity's box height × RASTER_SCALE. */
+/** Default raster height: the entity's box height × its draw scale × RASTER_SCALE. */
 export function defaultTargetHeight(entity: SpriteEntity): number {
-  return ENTITY_LOOKS[entity].box.h * RASTER_SCALE;
+  return ENTITY_LOOKS[entity].box.h * drawScale(entity) * RASTER_SCALE;
 }
 
 /**
@@ -89,8 +92,21 @@ function slotKey(entity: SpriteEntity, animation: AnimationName): string {
   return `${entity}/${animation}`;
 }
 
+/** Mobs (not the Glob) reuse their team walk frames for animations the team has not drawn. */
+const BORROWS_WALK: ReadonlySet<SpriteEntity> = new Set<SpriteEntity>(MOB_KINDS);
+
+/**
+ * How many walk frames a borrowing animation shows: all of them, except `die`, which holds the
+ * first frame only, so a corpse does not keep walking after the kill.
+ */
+function borrowedFrames(animation: AnimationName, walkFrames: number): number {
+  return animation === 'die' ? Math.min(1, walkFrames) : walkFrames;
+}
+
 export function createSpriteAtlas(deps: AtlasDeps): SpriteAtlas {
   const slots = new Map<string, Slot>();
+  /** Slot keys that read their entity's walk slot instead of owning one (no extra loads). */
+  const borrowing = new Set<string>();
   const pending = new Set<Promise<void>>();
 
   /** Throws when drawing fails, so a broken team frame falls back like a failed load. */
@@ -130,7 +146,7 @@ export function createSpriteAtlas(deps: AtlasDeps): SpriteAtlas {
         // failures in the same animation find the slot already replaced and stay quiet.
         if (slot.source === 'team' && current()) {
           console.warn(`sprite failed: ${url}`);
-          usePlaceholders(entity, animation);
+          fallBack(entity, animation);
         }
         // A failed placeholder frame stays null and the view draws a flat box.
       });
@@ -154,20 +170,44 @@ export function createSpriteAtlas(deps: AtlasDeps): SpriteAtlas {
     fill(entity, animation, 'placeholder', placeholderFrames(entity, animation));
   };
 
+  /** A failed team animation draws placeholders, and so does every animation borrowing it. */
+  const fallBack = (entity: SpriteEntity, animation: AnimationName) => {
+    usePlaceholders(entity, animation);
+    if (animation !== 'walk') return;
+    for (const other of ENTITY_LOOKS[entity].animations) {
+      if (borrowing.delete(slotKey(entity, other))) usePlaceholders(entity, other);
+    }
+  };
+
   for (const entity of ENTITIES) {
+    const walk = deps.manifest[entity]?.walk;
+    const canBorrow = BORROWS_WALK.has(entity) && walk !== undefined && walk.length > 0;
     for (const animation of ENTITY_LOOKS[entity].animations) {
       const team = deps.manifest[entity]?.[animation];
       if (team !== undefined && team.length > 0) fill(entity, animation, 'team', team);
+      else if (canBorrow) borrowing.add(slotKey(entity, animation));
       else usePlaceholders(entity, animation);
     }
   }
 
+  /** The slot frame() reads and how many of its frames the animation shows. */
+  const source = (entity: SpriteEntity, animation: AnimationName): { slot?: Slot; count: number } => {
+    const key = slotKey(entity, animation);
+    if (!borrowing.has(key)) {
+      const slot = slots.get(key);
+      return { slot, count: slot?.frames.length ?? 0 };
+    }
+    const slot = slots.get(slotKey(entity, 'walk'));
+    return { slot, count: borrowedFrames(animation, slot?.frames.length ?? 0) };
+  };
+
   return {
     frameCount(entity, animation) {
-      return slots.get(slotKey(entity, animation))?.frames.length ?? 0;
+      return source(entity, animation).count;
     },
     frame(entity, animation, index) {
-      return slots.get(slotKey(entity, animation))?.frames[index] ?? null;
+      const { slot, count } = source(entity, animation);
+      return index >= 0 && index < count ? (slot?.frames[index] ?? null) : null;
     },
     colour(entity) {
       return ENTITY_LOOKS[entity].colour;

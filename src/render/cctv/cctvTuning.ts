@@ -9,21 +9,28 @@ export const CCTV_TUNING = Object.freeze({
   /** Feed_Startup length. */
   startupTicks: 36,
 
-  /** Grain: pre-rendered noise tiles, swapped every `grainEveryTicks` (15 times per second). */
+  /**
+   * Grain: pre-rendered noise tiles, swapped every `grainEveryTicks` (15 times per second). The
+   * always-on grain is off (`grainAlpha` 0, was 0.09) so the lane keeps its colours; the tiles
+   * still feed the tear, dropout, startup and NO SIGNAL effects.
+   */
   grainTiles: 4,
   grainTileSize: 128,
   grainEveryTicks: 4,
-  grainAlpha: 0.09,
+  grainAlpha: 0,
 
   /** Cached scanline + vignette overlay. */
   scanlineStep: 3,
   scanlineAlpha: 0.18,
   vignetteAlpha: 0.55,
 
-  /** Camera_Grade: colour-blend tint, then a multiply darken. */
+  /**
+   * Camera_Grade: colour-blend tint, then a multiply darken. Off (was 0.85 and 0.12): the tint
+   * replaced most of the lane's colour with grey-green. Raise either value to bring it back.
+   */
   gradeColor: '--c-cctv-grade',
-  gradeAlpha: 0.85,
-  darken: 0.12,
+  gradeAlpha: 0,
+  darken: 0,
 
   /** Signal_Tear on modem hits. `tearMaxCover` is the largest share of the feed height. */
   tearTicks: 10,
