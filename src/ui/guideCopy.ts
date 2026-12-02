@@ -28,7 +28,7 @@ export const GUIDE_COPY = {
     },
     clutter: {
       title: 'New pop-up detected',
-      body: 'Open pop-ups slow the download and let zombies out. Close them fast!',
+      body: 'Open pop-ups slow the download and let zombies out. Smash plain ones, or right-click for the pointer and close them.',
     },
     hatch: {
       title: 'Pop-up hatched',
@@ -37,6 +37,10 @@ export const GUIDE_COPY = {
     interrupter: {
       title: 'Download paused',
       body: 'This pop-up paused your download. Close it to resume.',
+    },
+    armour: {
+      title: 'Pop-up is armoured',
+      body: 'Weapons bounce off tricky pop-ups. Right-click or press Esc for the mouse pointer, then find the real close button.',
     },
     packet: {
       title: 'Data packet dropped',
@@ -48,7 +52,7 @@ export const GUIDE_COPY = {
     },
     weapons: {
       title: 'New weapon installed',
-      body: 'Press 1, 2, 3 or 6 to switch. Hammer hits hardest per click, saw never stops, flamer roasts crowds but bosses shrug it off, the M-gun shreds bosses. Shift + the key buys upgrades.',
+      body: 'Press 1, 2, 3 or 4 to switch. Hammer hits hardest per click, saw never stops, flamer roasts crowds but bosses shrug it off, the M-gun shreds bosses. Shift + the key buys upgrades.',
     },
     critical: {
       title: 'Modem integrity critical',
@@ -63,9 +67,11 @@ export const GUIDE_COPY = {
     '',
     'Controls:',
     '  - Click zombies on the phone line to smash them.',
-    '  - Close pop-ups to keep the page clear.',
+    '  - Close pop-ups to keep the page clear. Smash plain ones with any weapon.',
+    '  - Right-click or press Esc to put the weapon away and get the mouse pointer.',
     '  - Click the small grey link to start the download.',
-    '  - Press 1, 2, 3 to switch hammer, saw and flamer. Shift+1-3 buys upgrades.',
+    '  - Press 1, 2, 3, 4 to switch hammer, saw, flamer and M-gun. Shift+1-4 buys upgrades.',
+    '  - Press 5 for the pop-up blocker, 6 for the surge protector.',
     '',
     'Weapons:',
     '  HAMMER  hits hardest, one click at a time.',

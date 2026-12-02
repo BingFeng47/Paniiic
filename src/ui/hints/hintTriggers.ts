@@ -38,6 +38,10 @@ function match(row: HintRow, prev: GameState | null, state: GameState, events: r
     }
     case 'canAfford':
       return canAffordAny(state) ? { kind: 'shop' } : null;
+    case 'adDeflected': {
+      const e = events.find((ev) => ev.type === 'adDeflected');
+      return e && e.type === 'adDeflected' ? { kind: 'ad', adId: e.id } : null;
+    }
     case 'weaponBought':
       return events.some((e) => e.type === 'itemBought' && (e.item === 'saw' || e.item === 'flamethrower' || e.item === 'machineGun'))
         ? { kind: 'shop' }

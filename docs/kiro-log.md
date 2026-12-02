@@ -98,6 +98,34 @@ Appended automatically by the `task-done` hook. Add manual notes about notable K
   orchestrator, with spec-task-execution sub-agents working in parallel waves on tasks that
   touch different files. Five fast-check properties cover the daily seed, stats against the
   event log, score bounds, name normalization and a client that never throws.
+- 2026-12-02: Implemented `popup-weapons` from a request to let every weapon hit the pop-ups.
+  Kiro asked the open questions before writing the spec (wording, how the player gets the
+  pointer back, which pop-ups break, balance), and the user chose that only plain-✕ pop-ups
+  break while tricky ones and fake buttons are armoured and ding. Plain pop-ups have the tank's
+  HP. The weapon system now picks a Front each Tick (lane first) and runs the hammer, saw,
+  flamethrower and machine gun on the browser front from `src/game/economy/adWeapons.ts`, with
+  the hammer cooldown, fuel and fire rate shared. Pure rules for aiming, the modal shield, the
+  flame cone and breaking live in `src/game/ads/adDamage.ts`. Weapons never press pop-up
+  buttons: right-click or Esc puts the weapon away (`holstered`), and the ad systems ignore
+  clicks until then. A new Weapon_Overlay view draws the same cursor and effects over the
+  browser, and each Plain_Ad draws its own damage marks (cracks, cuts, corner fire and char,
+  cooling bullet holes). New sounds: metal ding, crack and shatter. The bots right-click before
+  every pop-up click, so `sim:check` keeps measuring the game. Seven fast-check properties cover
+  armour, no button presses in hand, harmless pointer mode, destroy accounting, one hammer
+  across both fronts, lane first and determinism. Writing them showed the first generator never
+  broke a pop-up, so the test now also asserts that destroys, deflects and closes all occur.
+  Shipped tests that pinned old rules (pop-up clicks, the view count, the hint list, the README
+  text) were updated to the new rules, not weakened. The real-browser playtest is still open:
+  the Playwright MCP tools were not available to the sub-agent, so a jsdom test drives the real
+  views and systems with DOM events instead.
+- 2026-12-02: Moved the machine gun to slot 4 so the four weapons sit together in keys 1–4, and
+  moved the pop-up blocker and surge protector to 5 and 6, at the user's request. The power-up
+  slots get a lime box, key cap and name (`--c-shop-item`), so they read apart from the weapons.
+  The bots' buy order was renumbered with them, so `sim:check` plays the same runs as before.
+- 2026-12-02: Made a breaking pop-up obvious, at the user's request. The break-apart now also
+  puffs 14 smoke puffs out of the hole that rise and fade over 1.2 s (sootier after the
+  flamethrower), and the shatter sound was replaced with a small pane of glass breaking: a
+  crack, a falling hiss and 16 high glass pings, louder than the saw and flame loops.
 ## Task log
 
 - 2026-11-25: Weapon switching and roles, from playtest feedback. Keys 1–3 now take the hammer,

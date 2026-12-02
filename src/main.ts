@@ -12,6 +12,7 @@ import './styles/lane.css';
 import './styles/result.css';
 import './styles/browser.css';
 import './styles/hints.css';
+import './styles/guide.css';
 import './styles/juice.css';
 import { createAudioEngine } from './core/audio';
 import { createMonitor } from './core/monitor';

@@ -49,7 +49,7 @@ describe('DEFAULT_CHAPTER_TABLE', () => {
     expect(laneRows.pinch1).toEqual([
       {
         kind: 'clutter', everySeconds: 16, endSecond: 35, startSecond: 4, laneCover: true,
-        patterns: ['plain', 'decoy', 'hidden', 'swapped'],
+        patterns: ['plain', 'plain', 'plain', 'decoy', 'hidden', 'swapped'],
       },
     ]);
     // Midpoint gains a Lane_Cover row (pacing-and-economy Req 2.2); Pinch 2 and Plot turn 2 keep theirs.
@@ -80,9 +80,11 @@ describe('DEFAULT_CHAPTER_TABLE', () => {
   });
 
   it('uses the ad rows from pacing-and-economy Req 2.2', () => {
-    const tricky = ['plain', 'decoy', 'hidden', 'swapped'];
-    const allButRunaway = [...tricky, 'countdown', 'confirm'];
-    const all = [...allButRunaway, 'runaway'];
+    // One plain ✕ per trick, so half of the pop-ups from Pinch 1 on can be broken by weapons.
+    const plain = (n: number) => Array.from({ length: n }, () => 'plain');
+    const tricky = [...plain(3), 'decoy', 'hidden', 'swapped'];
+    const allButRunaway = [...plain(5), 'decoy', 'hidden', 'swapped', 'countdown', 'confirm'];
+    const all = [...plain(6), 'decoy', 'hidden', 'swapped', 'countdown', 'confirm', 'runaway'];
     const rows = Object.fromEntries(
       DEFAULT_CHAPTER_TABLE.chapters.map((c) => [
         c.id,

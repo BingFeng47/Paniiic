@@ -68,7 +68,8 @@ export const hammerSystem: System = (draft, ctx) => {
   // Economy hooks (economy-weapons Req 6.1, 6.2): with an EconomyState the hammer only swings
   // while it is the Active_Weapon, and the heavy head sets its damage. The cooldown never changes.
   const economy = draft.economy;
-  if (economy !== undefined && economy.active !== 'hammer') return;
+  // popup-weapons Req 1.5: no swing while the weapon is put away.
+  if (economy !== undefined && (economy.active !== 'hammer' || economy.holstered)) return;
   const damage = economy?.owned.includes('heavyHead')
     ? economy.balance.heavyHeadDamage
     : lane.balance.hammer.damage;

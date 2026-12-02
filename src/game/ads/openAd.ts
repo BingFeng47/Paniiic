@@ -66,7 +66,7 @@ export function openAd(
   const id = state.nextId;
   const ad: Ad = {
     id, kind, pattern, rect, openTick: ctx.tick, copy, laneCover: cover,
-    stage: 'main', corner, closeAt, jumps: 0,
+    stage: 'main', corner, closeAt, jumps: 0, damage: 0, burnUntilTick: null,
   };
   if (kind === 'interrupter') ctx.addPauseSource(pauseSourceId(id));
   ctx.emit({ type: 'adOpened', id, kind, pattern, laneCover: cover });

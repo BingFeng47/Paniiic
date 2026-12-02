@@ -200,7 +200,7 @@ describe('movement and Melee_Hits', () => {
     const state = lane([attackerAt('default', { hp: 1 })]);
     const { events, state: after } = run(state, 1, { 1: [clickOn(state, 1)] });
     expect(types(events)).toEqual(['hammerSwing', 'mobHit', 'mobKilled']);
-    expect(events[2]).toMatchObject({ id: 1, kind: 'default', x: 22, dropKb: 3 });
+    expect(events[2]).toMatchObject({ id: 1, kind: 'default', x: 22, dropKb: 5 });
     expect(enemies(after)).toEqual([]);
     expect(after.integrity).toBe(100);
   });

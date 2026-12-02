@@ -72,8 +72,12 @@ function makeEnsureAds(balance: AdBalance): System {
 /** Applies adClick / adHover in input order; stale ids or missing controls do nothing (Req 11.2). */
 export const adInputSystem: System = (draft, ctx) => {
   let state = adsOf(draft);
+  // popup-weapons Req 2.1, 2.2: weapons never press pop-up controls. A click only counts while
+  // the weapon is put away, or in a Run without an Economy_State. Hovers always count (Req 2.3).
+  const inHand = draft.economy !== undefined && !draft.economy.holstered;
   for (const cmd of ctx.inputs) {
     if (cmd.type !== 'adClick' && cmd.type !== 'adHover') continue;
+    if (cmd.type === 'adClick' && inHand) continue;
     const ad = state.ads.find((a) => a.id === cmd.adId);
     if (ad === undefined) continue;
     if (cmd.type === 'adHover') {

@@ -20,7 +20,7 @@ import { createRun } from '../../../src/game/state';
 import { step } from '../../../src/game/step';
 import { createGameSystems, type GameSystemOverrides } from '../../../src/game/systems';
 import type { GameEvent, GameState, InputCommand, MutableGameState } from '../../../src/game/types';
-import { killerBot, type Bot } from '../../helpers/bots';
+import { killerBot, pointerClick, type Bot } from '../../helpers/bots';
 import { FAST_CORE, laneWith } from '../../helpers/lane';
 
 /** Default Hatch period in Ticks (10 s). */
@@ -33,7 +33,7 @@ function adAt(id: number, openTick: number, kind: AdKind = 'clutter'): Ad {
   return {
     id, kind, pattern: kind === 'fake' ? null : 'plain', rect: { x: 40, y: 40, w: 240, h: 160 },
     openTick, copy: 0, laneCover: false, stage: 'main', corner: null,
-    closeAt: kind === 'interrupter' ? { x: 220, y: 4 } : null, jumps: 0,
+    closeAt: kind === 'interrupter' ? { x: 220, y: 4 } : null, jumps: 0, damage: 0, burnUntilTick: null,
   };
 }
 
@@ -288,7 +288,7 @@ describe('hatching in whole Runs (Req 4.3, 4.5)', () => {
     const p = play(bot, createGameSystems(overrides), OPEN + 5 * HATCH, 1, (s) => {
       if (s.tick + 1 !== closeTick) return [];
       const ad = s.ads!.ads.find((a) => a.kind === 'clutter')!;
-      return [{ type: 'adClick', adId: ad.id, control: 'close' }];
+      return pointerClick(s, { type: 'adClick', adId: ad.id, control: 'close' }); // popup-weapons Req 2.1
     });
     const ad = firstClutter(p);
     expect(allEvents(p).find((e) => e.type === 'adClosed')).toMatchObject({ id: ad.id, tick: closeTick });
@@ -299,7 +299,7 @@ describe('hatching in whole Runs (Req 4.3, 4.5)', () => {
     const buyTick = OPEN + HATCH + 30;
     const p = play(
       bot, createGameSystems(overrides), OPEN + 5 * HATCH, 1,
-      (s) => (s.tick + 1 === buyTick ? [{ type: 'buy', slot: 4 }] : []),
+      (s) => (s.tick + 1 === buyTick ? [{ type: 'buy', slot: 5 }] : []),
       (s) => (s.tick + 1 === buyTick ? { ...s, economy: { ...s.economy!, wallet: 100 } } : s),
     );
     const ad = firstClutter(p);

@@ -24,6 +24,7 @@ import { createRun } from '../../../src/game/state';
 import { step } from '../../../src/game/step';
 import type { GameEvent, GameState, InputCommand } from '../../../src/game/types';
 import { FAST_CORE, fastSchedule, hitBoxCentre, laneWith } from '../../helpers/lane';
+import { pointerClick } from '../../helpers/bots';
 
 const RUNS = 25;
 const PACKET_TICKS = secondsToTicks(DEFAULT_ECONOMY_BALANCE.packetLifetimeSeconds);
@@ -80,7 +81,8 @@ const arbScript = (
       ticks: fc.constant(ticks),
       startWallet: fc.integer({ min: 0, max: opts.maxWallet ?? 300 }),
       actions: fc.array(
-        fc.record({ tick: fc.integer({ min: 1, max: ticks }), action: arbAction(opts.slots ?? [1, 2, 3, 4, 5]) }),
+        fc.record({ tick: fc.integer({ min: 1, max: ticks }), // The machine gun (slot 4) stays out, as before: the shop model only switches to the saw and flamethrower.
+        action: arbAction(opts.slots ?? [1, 2, 3, 5, 6]) }),
         { maxLength: 400 },
       ),
     }),
@@ -163,7 +165,8 @@ function runScript(script: Script, systems: readonly System[], start: GameState 
     const cmds: InputCommand[] = tick === downloadTick ? [{ type: 'startDownload' }] : [];
     for (const a of byTick.get(tick) ?? []) {
       const c = commandFor(a, s);
-      if (c !== null) cmds.push(c);
+      // Pop-up clicks need the mouse pointer (popup-weapons Req 2.1).
+      if (c !== null) cmds.push(...(c.type === 'adClick' ? pointerClick(s, c) : [c]));
     }
     const r = step(s, cmds, systems);
     s = r.state;
@@ -262,21 +265,33 @@ describe('economy properties', () => {
           let wallet = before.wallet;
           let active = before.active;
           let held = before.surgeHeld;
+          // popup-weapons Req 1.2–1.4: a pop-up click puts the weapon away first; a switch takes it back.
+          let holstered = before.holstered;
+          // The one-use items can't be bought again until their cooldown ends (itemCooldown.test.ts).
+          // Systems see the tick after `before`, and a cooldown check comes before the price check.
+          const tick = states[i]!.tick + 1;
+          let blockerReady = before.blockerReadyTick;
+          let surgeReady = before.surgeReadyTick;
           const expected: unknown[] = [];
           for (const c of inputs[i]!) {
             if (c.type === 'buy') {
               const item = nextItem(c.slot, { ...before, owned });
               if (item === null) expected.push({ type: 'buyRejected', slot: c.slot, reason: 'owned' });
               else if (item === 'surge' && held) expected.push({ type: 'buyRejected', slot: c.slot, reason: 'held' });
-              else if (before.balance.prices[item] > wallet) {
+              else if ((item === 'blocker' && tick < blockerReady) || (item === 'surge' && tick < surgeReady)) {
+                expected.push({ type: 'buyRejected', slot: c.slot, reason: 'cooldown' });
+              } else if (before.balance.prices[item] > wallet) {
                 expected.push({ type: 'buyRejected', slot: c.slot, reason: 'tooExpensive' });
               } else {
                 wallet -= before.balance.prices[item];
                 expected.push({ type: 'itemBought', item, price: before.balance.prices[item] });
+                if (item === 'blocker') blockerReady = tick + secondsToTicks(before.balance.blockerCooldownSeconds);
+                if (item === 'surge') surgeReady = tick + secondsToTicks(before.balance.surgeCooldownSeconds);
                 if (item === 'surge') held = true;
                 else if (item !== 'blocker') owned = [...owned, item];
                 if (item === 'saw' || item === 'flamethrower') {
                   active = item;
+                  holstered = false;
                   expected.push({ type: 'weaponSwitched', weapon: item });
                 }
               }
@@ -285,8 +300,14 @@ describe('economy properties', () => {
               if (ws.length > 1) {
                 const j = ws.indexOf(active);
                 active = ws[(j + (c.direction === 'next' ? 1 : ws.length - 1)) % ws.length]!;
+                holstered = false;
+                expected.push({ type: 'weaponSwitched', weapon: active });
+              } else if (holstered) {
+                holstered = false;
                 expected.push({ type: 'weaponSwitched', weapon: active });
               }
+            } else if (c.type === 'holster') {
+              holstered = true;
             }
           }
           const actual = tickEvents[i]!
@@ -295,6 +316,7 @@ describe('economy properties', () => {
           expect(actual).toEqual(expected);
           const after = states[i + 1]!.economy!;
           expect(after.active).toBe(active);
+          expect(after.holstered).toBe(holstered);
           expect(after.owned).toEqual(owned);
           expect(ownedWeapons(after)).toContain(after.active);
         }
@@ -396,7 +418,7 @@ describe('economy properties', () => {
   // Property 6: Req 10.1, 10.2, 10.3 surge blocks a 5 s window that starts at a hit
   it('Property 6: surge blocks a 5 s window that starts at a hit', () => {
     fc.assert(
-      fc.property(arbScript({ maxTicks: 900, slots: [5], maxWallet: 400 }), (script) => {
+      fc.property(arbScript({ maxTicks: 900, slots: [6], maxWallet: 400 }), (script) => {
         const { states, tickEvents } = runScript(script, fullSystems());
         let held = states[0]!.economy!.surgeHeld;
         let until: number | null = null;
@@ -431,7 +453,7 @@ describe('economy properties', () => {
   // Property 7: Req 9.2, 9.3 the blocker clears clutter only
   it('Property 7: the blocker clears clutter only', () => {
     fc.assert(
-      fc.property(arbScript({ maxTicks: 900, slots: [4], maxWallet: 200 }), (script) => {
+      fc.property(arbScript({ maxTicks: 900, slots: [5], maxWallet: 200 }), (script) => {
         const { states, tickEvents } = runScript(script, fullSystems());
         const blocked = new Set<number>();
         for (let i = 0; i < tickEvents.length; i++) {

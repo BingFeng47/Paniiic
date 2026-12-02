@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadRepoFiles, stripComments, type RepoFiles } from './helpers/repo';
 
 const THEME = 'src/styles/theme.css';
-const SHEETS = ['src/styles/title.css', 'src/styles/result.css'] as const;
+const SHEETS = ['src/styles/title.css', 'src/styles/result.css', 'src/styles/guide.css'] as const;
 
 /**
  * Every declaration value (`prop: value` ended by `;` or `}`). Selectors such as `a:hover {` or

@@ -44,7 +44,8 @@ function play(seed: number, name: PolicyName, maxTicks: number, check?: (s: Game
   return { state, sent };
 }
 
-const PLAYER_TYPES = new Set(['startDownload', 'hammer', 'adClick', 'adHover', 'lanePointer', 'buy', 'switchWeapon']);
+// popup-weapons Req 14.1: bots put the weapon away before a pop-up click and take it back to hunt.
+const PLAYER_TYPES = new Set(['startDownload', 'hammer', 'adClick', 'adHover', 'lanePointer', 'buy', 'switchWeapon', 'equipWeapon', 'holster']);
 
 describe('policies', () => {
   it('has the skill table from the design', () => {

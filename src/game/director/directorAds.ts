@@ -14,14 +14,22 @@ import { addMob } from '../mobs';
 import type { MutableGameState } from '../types';
 import type { DirectorState } from './directorTypes';
 
-/** Clutter patterns of the current Chapter's clutter rows, in row order; plain if it has none. */
+/**
+ * Clutter patterns of the current Chapter's clutter rows, in first-seen order; plain if it has
+ * none. A pattern listed more than once in a row (a weighted row) keeps its highest count from
+ * any one row, so bursts and the Midpoint_Cluster share the rows' plain-to-armoured mix.
+ */
 export function chapterClutterPatterns(table: ChapterTable, chapter: DirectorState['chapter']): readonly ClosePattern[] {
   const found = table.chapters.find((c) => c.id === chapter);
-  const patterns: ClosePattern[] = [];
+  const counts = new Map<ClosePattern, number>();
   for (const row of found?.ads ?? []) {
     if (row.kind !== 'clutter') continue;
-    for (const p of row.patterns) if (!patterns.includes(p)) patterns.push(p);
+    const inRow = new Map<ClosePattern, number>();
+    for (const p of row.patterns) inRow.set(p, (inRow.get(p) ?? 0) + 1);
+    for (const [p, n] of inRow) counts.set(p, Math.max(counts.get(p) ?? 0, n));
   }
+  const patterns: ClosePattern[] = [];
+  for (const [p, n] of counts) for (let i = 0; i < n; i++) patterns.push(p);
   return patterns.length > 0 ? patterns : ['plain'];
 }
 

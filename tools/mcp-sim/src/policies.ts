@@ -128,7 +128,8 @@ export function moveCursor(from: CursorPoint, to: CursorPoint, maxStep: number):
   return { x: from.x + dx * k, y: from.y + dy * k };
 }
 
-const BUY_ORDER: readonly ShopSlot[] = [2, 3, 1, 5, 4];
+/** Saw, flamethrower, heavy head, surge protector, pop-up blocker. The bots never buy the machine gun. */
+const BUY_ORDER: readonly ShopSlot[] = [2, 3, 1, 6, 5];
 
 /** What the bot wants to do this Tick. */
 interface Intent {
@@ -250,7 +251,17 @@ function clickAd(ctx: Ctx, ad: Ad, control: AdControl, commit?: () => void): Int
   const point = adControlCentre(ad, control);
   const cover = adAt(ctx.state, point, ad.id);
   if (cover !== null) return cover.kind === 'fake' || !ctx.seen(`ad:${cover.id}`) ? null : closeIntent(ctx, cover);
-  return { point, commands: [{ type: 'adClick', adId: ad.id, control }], commit };
+  return { point, commands: [...holsterFirst(ctx.state), { type: 'adClick', adId: ad.id, control }], commit };
+}
+
+/**
+ * Weapons never press pop-up controls (popup-weapons Req 2.1, 14.1), so a bot with a weapon in
+ * hand right-clicks first. `holster` runs in the weapon system, before the ad systems, so the
+ * click lands on the same Tick. Bots never attack pop-ups (Req 14.2).
+ */
+function holsterFirst(state: GameState): readonly InputCommand[] {
+  const e = state.economy;
+  return e !== undefined && !e.holstered ? [{ type: 'holster' }] : [];
 }
 
 /** The click that answers an Ad, with a mistake roll made once per Ad; null when waiting. */
@@ -326,8 +337,9 @@ function attack(ctx: Ctx): Intent | null {
   const cover = adAt(state, point);
   if (cover !== null) return seen(`ad:${cover.id}`) ? closeIntent(ctx, cover) : null;
 
-  if (e && want !== e.active) {
-    // Keys 1–3: keyboard, so the switch doesn't wait for the cursor, which keeps heading for the Mob.
+  if (e && (want !== e.active || e.holstered)) {
+    // Keys 1–4: keyboard, so the switch doesn't wait for the cursor, which keeps heading for the Mob.
+    // After a pop-up click the weapon is put away, so the same key takes it back (popup-weapons Req 14.1).
     return { point: null, commands: [{ type: 'equipWeapon', weapon: want }] };
   }
   if (want === 'hammer') {
@@ -378,7 +390,7 @@ function clutter(ctx: Ctx): Intent | null {
   return null;
 }
 
-/** Buys with the 1–5 hotkeys, so the cursor stays where it is. */
+/** Buys with the 1–6 hotkeys, so the cursor stays where it is. */
 function shop({ state }: Ctx): Intent | null {
   const e = state.economy;
   if (!e) return null;
@@ -386,7 +398,7 @@ function shop({ state }: Ctx): Intent | null {
     const status = slotStatus(slot, e, state.tick);
     if (status === 'owned' || status === 'held' || status === 'cooldown') continue;
     // The blocker only helps while clutter is open.
-    if (slot === 4 && !(state.ads?.ads ?? []).some((a) => a.kind === 'clutter')) return null;
+    if (slot === 5 && !(state.ads?.ads ?? []).some((a) => a.kind === 'clutter')) return null;
     return status === 'affordable' ? { point: null, commands: [{ type: 'buy', slot }] } : null;
   }
   return null;

@@ -6,6 +6,7 @@
 import { h } from '../../core/h';
 import type { AdBalance } from '../../game/balance/ads';
 import { controlsFor, countdownReadyTick, RUNAWAY_CLOSE_SIZE, runawayCloseAt } from '../../game/ads/closePatterns';
+import { isPlainAd } from '../../game/ads/adDamage';
 import { hatchView } from '../../game/ads/hatch';
 import type { Ad, AdControl } from '../../game/ads/adTypes';
 import { TICK_RATE } from '../../game/types';
@@ -52,7 +53,17 @@ export function adSignature(ad: Ad): string {
     ad.closeAt?.x, ad.closeAt?.y, ad.laneCover].join('|');
 }
 
+/**
+ * The Ad's DOM. A Plain_Ad also gets `canvas.ad-damage` as its last child, over every control and
+ * taking no pointer input, for its Damage_Marks (popup-weapons Req 11.1).
+ */
 export function buildAd(ad: Ad, balance: AdBalance, tick: number): HTMLElement {
+  const root = buildAdContent(ad, balance, tick);
+  if (isPlainAd(ad)) root.append(h('canvas', { className: 'ad-damage', attrs: { 'aria-hidden': 'true' } }));
+  return root;
+}
+
+function buildAdContent(ad: Ad, balance: AdBalance, tick: number): HTMLElement {
   const controls = controlsFor(ad);
   const has = (c: AdControl): boolean => controls.includes(c);
   const copy = AD_COPY[ad.kind][ad.copy % AD_COPY[ad.kind].length]!;

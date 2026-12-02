@@ -6,7 +6,7 @@ import { controlsFor, resolveClick, resolveHover } from '../../../src/game/ads/c
 const balance = { countdownSeconds: 3, runawayJumps: 3 } as AdBalance;
 const ad = (o: Partial<Ad>): Ad => ({
   id: 1, kind: 'clutter', pattern: 'plain', rect: { x: 0, y: 0, w: 420, h: 240 }, openTick: 0,
-  copy: 0, laneCover: false, stage: 'main', corner: null, closeAt: null, jumps: 0, ...o,
+  copy: 0, laneCover: false, stage: 'main', corner: null, closeAt: null, jumps: 0, damage: 0, burnUntilTick: null, ...o,
 });
 
 describe('closePatterns', () => {

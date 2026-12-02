@@ -130,6 +130,8 @@
  * the flash budget is untouched. The shake is one cycle per 0.5 s (2 Hz). The art never takes
  * pointer events, so every control stays clickable under it.
  */
+/* Damage_Marks on a Plain_Ad (popup-weapons Req 11.1): over every control, never takes input. */
+.ad-damage { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ad-hatch-art { display: none; position: absolute; inset: 0; pointer-events: none; }
 .ad.is-hatching .ad-hatch-art { display: block; }
 .ad-hatch-crack, .ad-hatch-crack svg { position: absolute; inset: 0; width: 100%; height: 100%; }

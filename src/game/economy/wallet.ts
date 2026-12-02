@@ -46,6 +46,8 @@ export const walletSystem: System = (draft, ctx) => {
       }
     } else if (ev.type === 'adClosed') {
       addKb(e, ctx, ev.rewardKb, 'adClosed');
+    } else if (ev.type === 'adDestroyed') {
+      addKb(e, ctx, ev.rewardKb, 'adDestroyed'); // popup-weapons Req 9.2
     } else if (ev.type === 'fakeButtonClicked') {
       addKb(e, ctx, -Math.min(e.balance.fakeLossKb, e.wallet), 'fakeButton');
     }

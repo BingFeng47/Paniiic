@@ -7,6 +7,11 @@
  *     > div.wallpaper (> div.mission-note) + div.icon-grid + div.window-layer + div.lane-dock + div.session-overlay (Session only) + div.taskbar
  *       + div.start-menu
  *
+ * With a `survivalGuide` dep, the Survival_Guide covers the whole Screen as soon as the desktop
+ * mounts after the boot, before the player can dial (the desktop is `inert` meanwhile, like for
+ * the Result_Screen). Its "Let's roll" closes it and wakes the desktop; the player then dials
+ * from the "Connect to MidnightNet" icon as usual. Retry never shows it, since it never reboots.
+ *
  * The Lane_Dock is always in the DOM and is shown only by `.is-session` on the scene root, so its
  * 300 ms slide can run (no `hidden` attribute). At most one Session exists at a time; Connect
  * while one is active does nothing (Req 10.13). When the Run ends the Session has already stopped
@@ -53,6 +58,7 @@ import { createResultScreen, type ResultScreenFactory } from '../../ui/resultScr
 import { browserStorage, type StorageSource } from '../../ui/guestbook/guestbookName';
 import { createLeaderboardClient, type LeaderboardClient } from '../../core/leaderboard';
 import { resultModel } from '../../ui/resultScript';
+import type { SurvivalGuideFactory } from '../../ui/survivalGuide';
 import { BOOT_SOUND_SEC, startupChime } from '../boot/bootSounds';
 
 export type { AppId };
@@ -88,6 +94,12 @@ export interface DesktopDeps {
    * leaderboard, storage, ...actions }).
    */
   readonly resultScreen?: ResultScreenFactory;
+  /**
+   * The Survival_Guide tutorial shown when the desktop mounts, before the first dial; "Let's
+   * roll" closes it. The shell passes `createSurvivalGuide`. Without it the desktop is ready at
+   * once, so tests about other things need no extra click.
+   */
+  readonly survivalGuide?: SurvivalGuideFactory;
 }
 
 /** Window sizes for the text apps, in Screen px. */
@@ -130,6 +142,8 @@ export function createDesktopScene(deps: DesktopDeps): Scene {
   let transitionTicks: ((n: number) => void) | null = null;
   /** The shown Result_Screen and the children made `inert` for it, or null. */
   let result: { readonly screen: Mountable; readonly inerted: readonly Element[] } | null = null;
+  /** The shown Survival_Guide and the children made `inert` for it, or null. */
+  let guide: { readonly view: Mountable; readonly inerted: readonly Element[] } | null = null;
 
   /** Req 5.7–5.9, 9.1: open the app's window, or focus it if it is already open. */
   function openApp(id: AppId): void {
@@ -162,7 +176,7 @@ export function createDesktopScene(deps: DesktopDeps): Scene {
   function onChoose(id: StartItemId): void {
     if (id === 'shutDown') {
       // The Start_Menu already ignores the disabled item; this guards the same rule (Req 8.5).
-      if (session || result) return; // also blocked while the Result_Screen is shown
+      if (session || result || guide) return; // also blocked while an overlay is shown
       // The director may unmount this scene synchronously, so nothing runs after this call.
       signal('shutDown'); // Req 1.4
       return;
@@ -170,10 +184,28 @@ export function createDesktopScene(deps: DesktopDeps): Scene {
     openApp(id);
   }
 
+  /** On mount: make the desktop inert and mount the guide last, like the Result_Screen. */
+  function showGuide(make: SurvivalGuideFactory): void {
+    if (!m || guide) return;
+    const inerted = [...m.el.children].filter((child) => !child.hasAttribute('inert'));
+    for (const child of inerted) child.setAttribute('inert', '');
+    const view = make({ onRoll: closeGuide });
+    guide = { view, inerted };
+    view.mount(m.el);
+  }
+  /** "Let's roll" (and unmount): remove the Survival_Guide and wake the desktop, ready to dial. */
+  function closeGuide(): void {
+    const g = guide;
+    if (!g) return;
+    guide = null;
+    g.view.unmount();
+    for (const child of g.inerted) child.removeAttribute('inert');
+  }
   /** Req 9.2, 10.1, 10.10, 10.12, 10.13. */
   function startSession(): void {
-    // One Session at a time (Req 10.13), and none while the Result_Screen is shown (Req 8.4).
-    if (!m || session || result) return;
+    // One Session at a time (Req 10.13), and none while the Result_Screen (Req 8.4) or the
+    // Survival_Guide is shown.
+    if (!m || session || result || guide) return;
     const { el, laneDock, overlay, windows, taskbar, startMenu, dialer } = m;
     el.classList.add('is-session');
     // Only in the DOM during a Session, so the idle desktop's children are unchanged (Req 14.3).
@@ -331,9 +363,12 @@ export function createDesktopScene(deps: DesktopDeps): Scene {
       m = { el, laneDock, overlay, icons, windows, taskbar, startMenu: menu, dialer };
       root.appendChild(el);
       chime = audio.play(startupChime, BOOT_SOUND_SEC.startupChime); // Req 5.1
+      // After the boot, before the first dial: the tutorial covers the fresh desktop.
+      if (deps.survivalGuide) showGuide(deps.survivalGuide);
     },
     unmount() {
       if (!m) return;
+      closeGuide();
       closeResult(); // title-and-endings Req 11.4
       endSession(); // Req 10.7
       const { el, icons, windows, taskbar, startMenu, dialer } = m;

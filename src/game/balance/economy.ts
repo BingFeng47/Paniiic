@@ -85,13 +85,13 @@ export interface EconomyBalanceOverrides extends Partial<Omit<EconomyBalance, 'p
 export const DEFAULT_ECONOMY_BALANCE: EconomyBalance = deepFreeze({
   prices: {
     heavyHead: 30,
-    saw: 75,
+    saw: 30,
     highRpm: 50,
-    flamethrower: 150,
+    flamethrower: 50,
     bigTank: 60,
-    blocker: 40,
+    blocker: 30,
     surge: 50,
-    machineGun: 150,
+    machineGun: 50,
     cal50: 60,
   },
   packetLifetimeSeconds: 3,

@@ -17,7 +17,7 @@ import { createRun } from '../../src/game/state';
 import { step } from '../../src/game/step';
 import { createGameSystems } from '../../src/game/systems';
 import { TICK_RATE, type GameEvent, type GameState, type InputCommand } from '../../src/game/types';
-import { killerBot, type Bot } from '../helpers/bots';
+import { killerBot, pointerClick, type Bot } from '../helpers/bots';
 import { scheduledDamage, stepN } from '../helpers/game';
 import { FAST_CORE } from '../helpers/lane';
 /** step()'s threshold tolerance (src/game/step.ts): the final Tick may snap up to 100 by this much. */
@@ -193,7 +193,7 @@ function sloppyBot(spec: BotRunSpec): Bot {
     if (ads.length > 0 && random() < spec.clickChance) {
       const ad = ads[Math.floor(random() * ads.length)];
       const controls = controlsFor(ad);
-      cmds.push({ type: 'adClick', adId: ad.id, control: controls[Math.floor(random() * controls.length)] });
+      cmds.push(...pointerClick(state, { type: 'adClick', adId: ad.id, control: controls[Math.floor(random() * controls.length)] }));
     }
     return cmds;
   };

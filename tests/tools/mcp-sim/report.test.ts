@@ -69,15 +69,15 @@ const refStats = (policy: PolicyName, seeds: number[]) => {
   return {
     winRate: wins.length / runs.length,
     medianWinSeconds: refMedian(wins.map((r) => r.endSeconds)),
-    // Default economy prices: saw 75, flamethrower 150, upgrades 30 + 50 + 60.
-    medianSawKbSeconds: refMedian(at(75)),
-    medianFlameKbSeconds: refMedian(at(75 + 150)),
+    // Default economy prices: saw 30, flamethrower 50, upgrades 30 + 50 + 60.
+    medianSawKbSeconds: refMedian(at(30)),
+    medianFlameKbSeconds: refMedian(at(30 + 50)),
     medianEarnedAtWin: refMedian(wins.map((r) => r.earnedAtEnd)),
     bossArrivedShare: wins.length === 0 ? null : bossWins / wins.length,
     criticalShare: runs.filter((r) => r.criticalInPlotTurn2).length / runs.length,
-    sawKb: 75,
-    flameKb: 225,
-    shopKb: 365,
+    sawKb: 30,
+    flameKb: 80,
+    shopKb: 220,
   };
 };
 
@@ -213,7 +213,7 @@ describe('Req 7.2 price overrides move the KB thresholds', () => {
   const overrides = { economy: { prices: { saw: 100, flamethrower: 200 } } };
 
   it('kbThresholds reads the economy balance in use', () => {
-    expect(kbThresholds()).toEqual({ sawKb: 75, flameKb: 225, shopKb: 365 });
+    expect(kbThresholds()).toEqual({ sawKb: 30, flameKb: 80, shopKb: 220 });
     expect(kbThresholds(resolveEconomyBalance(overrides.economy))).toEqual({ sawKb: 100, flameKb: 300, shopKb: 440 });
   });
 

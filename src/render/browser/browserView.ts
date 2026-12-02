@@ -17,6 +17,7 @@ import { DEFAULT_AD_BALANCE } from '../../game/balance/ads';
 import type { GameEvent, GameState } from '../../game/types';
 import { BROWSER_WINDOW } from '../../ui/browserCopy';
 import { createAdLayer, type AdLayer } from './adLayer';
+import { EMPTY_AD_DAMAGE, stepAdDamage, type AdDamageState } from './adDamage';
 import { createBrowserSoundPlayer, type BrowserSoundPlayer } from './browserSounds';
 import { createDownloadPanel, type DownloadPanel } from './downloadPanel';
 import { createNetsurferContent, type NetsurferContent } from './netsurferWindow';
@@ -39,6 +40,8 @@ export function createBrowserView(): SessionView {
   let tick = 0;
   let busyUntil = -1;
   let penaltyUntil = -1;
+  /** Damage_Marks on the open Plain_Ads (popup-weapons Req 11). */
+  let damage: AdDamageState = EMPTY_AD_DAMAGE;
 
   const onRealLink = (): void => {
     if (!ctx || sentStart || phase !== 'connected') return;
@@ -95,6 +98,7 @@ export function createBrowserView(): SessionView {
         console.warn('Browser_View: no overlayHost; mounting the Ad_Layer next to the lane');
         host = context.laneHost.parentElement ?? context.laneHost;
       }
+      damage = EMPTY_AD_DAMAGE;
       layer = createAdLayer((cmd) => ctx?.send(cmd));
       layer.mount(host);
       sounds = createBrowserSoundPlayer(context.audio);
@@ -119,7 +123,8 @@ export function createBrowserView(): SessionView {
         panel.update(state);
         panel.setPenalty(tick < penaltyUntil);
       }
-      layer?.update(state);
+      damage = stepAdDamage(damage, events, tick, (state.ads?.ads ?? []).map((a) => a.id));
+      layer?.update(state, damage);
       sounds?.play(events);
     },
 

@@ -162,6 +162,7 @@ describe('Result_Screen: win', () => {
     const glowIds = [...h.root.querySelectorAll('radialGradient')].map((g) => g.id);
     expect(glowIds).toHaveLength(2);
     expect(new Set(glowIds).size).toBe(2);
+    expect(h.q('.result-cauldron')).toBeNull(); // the cauldron belongs to the lose window
     expect(h.must('.result-file-name').textContent).toBe('funny_cats_1998.avi');
     expect(h.must('.result-file-note').textContent).toBe(RESULT_COPY.won.fileNote);
     expect(stats(h)).toEqual([
@@ -218,8 +219,27 @@ describe('Result_Screen: loss', () => {
     expect(h.must('.result-bar-text').textContent).toBe('37%');
     expect(h.must('.result-bar').getAttribute('aria-valuenow')).toBe('37');
     expect(h.must('.result-file-name').textContent).toBe('SKELETON_DATING_SIM.EXE');
-    expect(h.q('.result-headline')).toBeNull();
-    expect(h.q('.result-pumpkin')).toBeNull(); // the Halloween theme is for the win window only
+    // The cauldron banner reads as one sentence; the art is hidden from screen readers.
+    const headline = h.must('.result-headline');
+    expect(headline.textContent).toBe(
+      'Double, double, toil and trouble... my dial-up connection is a struggle',
+    );
+    expect(h.must('.result-headline-double').textContent).toBe('Double, double,');
+    expect(h.must('.result-headline-toil').textContent).toBe('toil and trouble...');
+    expect(h.must('.result-headline-struggle').textContent).toBe('my dial-up connection is a struggle');
+    const cauldron = h.must('.result-headline svg.result-cauldron');
+    expect(cauldron.getAttribute('aria-hidden')).toBe('true');
+    expect(cauldron.textContent).toBe('');
+    expect(h.must('.title-bar svg.result-cauldron').getAttribute('aria-hidden')).toBe('true');
+    expect(h.q('.result-pumpkin')).toBeNull(); // the pumpkin belongs to the win window
+    // The dry dialog text and the frozen bar come first, then the banner, then the file.
+    const body = h.must('.result-window .window-body');
+    expect([...body.children].slice(0, 4).map((c) => c.className)).toEqual([
+      'result-message',
+      'result-bar',
+      'result-headline',
+      'result-file',
+    ]);
     expect(stats(h)).toEqual([
       [RESULT_COPY.stats.time, '1:30'],
       [RESULT_COPY.stats.integrity, '0%'],

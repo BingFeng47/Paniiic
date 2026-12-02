@@ -8,7 +8,8 @@
  * - `lost`: the Modem_Screech and the Static_Hiss play under a static effect with a blinking
  *   "NO CARRIER" while the window stays hidden; at the lose reveal time the static goes away and
  *   the "Connection Terminated" window shows the message, a bar frozen at the final percentage,
- *   `SKELETON_DATING_SIM.EXE`, the statistics and the Result_Buttons (Req 10.1, 10.2).
+ *   the "Double, double, toil and trouble..." cauldron banner, `SKELETON_DATING_SIM.EXE`, the
+ *   statistics and the Result_Buttons (Req 10.1, 10.2).
  *
  * Elapsed time is counted in fixed-loop ticks (`ticks × TICK_MS`), so a hidden page holds the
  * ending (Req 8.5). The loop stops at the reveal; after that only CSS animates (design D14). The
@@ -36,6 +37,7 @@ import type { LeaderboardClient } from '../core/leaderboard';
 import { createGuestbookForm, runEntry } from './guestbook/guestbookForm';
 import type { StorageSource } from './guestbook/guestbookName';
 import { RESULT_COPY } from './resultCopy';
+import { cauldronArt } from './resultCauldron';
 import { pumpkinArt } from './resultPumpkin';
 import {
   RESULT_SCRIPT,
@@ -149,6 +151,25 @@ function wonHeadline(): HTMLElement {
 }
 
 /**
+ * The lose headline banner: "Double, double," and "toil and trouble..." in distressed caps, the
+ * cauldron, then "my dial-up connection is a struggle" in script. Same single-space text nodes as
+ * the win banner, so it reads as one sentence.
+ */
+function lostHeadline(): HTMLElement {
+  const copy = RESULT_COPY.lost.headline;
+  return h(
+    'h2',
+    { className: 'result-headline' },
+    h('span', { className: 'result-headline-double' }, copy.double),
+    ' ',
+    h('span', { className: 'result-headline-toil' }, copy.toil),
+    ' ',
+    cauldronArt(),
+    h('span', { className: 'result-headline-struggle' }, copy.struggle),
+  );
+}
+
+/**
  * The parts both outcomes add at the reveal: file, statistics, the Receipt, the Guestbook_Form
  * mount point and the Result_Buttons.
  */
@@ -228,12 +249,12 @@ export function createResultScreen({
     guestbook.mount(guestbookEl);
 
     if (model.outcome === 'won') {
-      bodyEl.append(wonHeadline(), ...revealTail(model, score, buttons, guestbookEl),
-      );
+      bodyEl.append(wonHeadline(), ...revealTail(model, score, buttons, guestbookEl));
     } else {
       bodyEl.append(
         h('p', { className: 'result-message' }, RESULT_COPY.lost.message),
         downloadBar(model.downloadPercent, model.downloadText),
+        lostHeadline(),
         ...revealTail(model, score, buttons, guestbookEl),
       );
       staticEl?.setAttribute('hidden', ''); // Req 10.2: the static effect ends
@@ -302,7 +323,7 @@ export function createResultScreen({
         h(
           'div',
           { className: 'title-bar' },
-          won ? pumpkinArt() : null, // a small jack-o'-lantern as the window icon
+          won ? pumpkinArt() : cauldronArt(), // a small pumpkin or cauldron as the window icon
           h(
             'span',
             { className: 'title-bar-text', attrs: { id: 'result-title' } },

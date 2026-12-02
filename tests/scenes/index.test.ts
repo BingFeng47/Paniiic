@@ -112,13 +112,25 @@ function playToBoot(shell: Shell): void {
   expect(shell.director.current()).toBe('boot');
 }
 
-/** From the power off scene: power on, Play on the title screen and run the boot to the desktop. */
+/** On a fresh desktop: the Survival_Guide covers it; Let's roll closes it and wakes the desktop. */
+function passSurvivalGuide(shell: Shell): void {
+  const desktop = q(shell.monitor.screen, '.scene-desktop');
+  q<HTMLButtonElement>(desktop, '.survival-guide .guide-roll').click();
+  expect(desktop.querySelector('.survival-guide')).toBeNull();
+  expect(desktop.querySelectorAll('[inert]')).toHaveLength(0);
+}
+
+/**
+ * From the power off scene: power on, Play on the title screen, run the boot to the desktop and
+ * pass the Survival_Guide that follows every boot.
+ */
 function powerOnToDesktop(shell: Shell): void {
   expect(shell.director.current()).toBe('powerOff');
   shell.monitor.pressPower();
   playToBoot(shell);
   shell.deliver(BOOT_TICKS);
   expect(shell.director.current()).toBe('desktop');
+  passSurvivalGuide(shell);
 }
 
 /** From the desktop: Start → Shut Down... and run the shutdown to power off. */
@@ -172,6 +184,12 @@ describe('shell flow', () => {
     // The boot loop and its voices stopped with the boot scene.
     expect(loop.isRunning()).toBe(false);
     expect(audio.activeVoices().map((v) => v.name)).toEqual(['startupChime']);
+
+    // The Survival_Guide covers the new desktop before anything can be dialed; Let's roll closes
+    // it and starts nothing.
+    expect(q(monitor.screen, '.scene-desktop').lastElementChild?.className).toBe('survival-guide');
+    passSurvivalGuide(shell);
+    expect(loop.startCount()).toBe(2);
 
     // Start → Shut Down... (Req 1.4).
     q(monitor.screen, '.start-button').click();
@@ -290,6 +308,7 @@ describe('shell flow', () => {
     const screen = shell.monitor.screen;
     q(screen, '.desktop-icon[data-app="dialer"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     q(screen, '.dialer-form .btn-default').click();
+    expect(q(screen, '.scene-desktop').classList.contains('is-session')).toBe(true);
     shell.deliver(60);
     shell.monitor.pressPower();
     q(screen, '.power-confirm');
@@ -334,7 +353,7 @@ describe('shell flow', () => {
     const desktop = q(screen, '.scene-desktop');
     const startsBefore = loop.startCount();
 
-    // Connect from the dialer icon.
+    // Connect from the dialer icon (the Survival_Guide was passed right after the boot).
     q(screen, '.desktop-icon[data-app="dialer"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     q(screen, '.dialer-form .btn-default').click();
     expect(desktop.classList.contains('is-session')).toBe(true);
@@ -404,6 +423,7 @@ describe('shell flow', () => {
     expect(director.current()).toBe('desktop');
     expect(q(shell.monitor.screen, '.scene-desktop')).toBe(desktop);
     expect(desktop.querySelector('.result-screen')).toBeNull();
+    expect(desktop.querySelector('.survival-guide')).toBeNull(); // the guide only follows a boot
     expect(desktop.querySelectorAll('[inert]')).toHaveLength(0);
     expect(desktop.classList.contains('is-session')).toBe(true);
     expect(shell.monitor.screen.querySelector('.dialer-progress')).not.toBeNull();

@@ -23,7 +23,8 @@ export const statsSystem: System = (draft, ctx) => {
     if (ev.type === 'mobKilled') {
       if (ev.kind !== 'glob') kills += 1;
       if (ev.kind === 'boss') bossKilled = true;
-    } else if (ev.type === 'adClosed') {
+    } else if (ev.type === 'adClosed' || ev.type === 'adDestroyed') {
+      // A destroyed pop-up counts as a closed one for the score (popup-weapons Req 9.3).
       adsClosed += 1;
     }
   }

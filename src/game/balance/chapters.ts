@@ -66,9 +66,19 @@ export interface ChapterTableOverrides {
   readonly lastInterrupterAt?: number;
 }
 
-const TRICKY: readonly ClosePattern[] = ['plain', 'decoy', 'hidden', 'swapped'];
-const ALL_BUT_RUNAWAY: readonly ClosePattern[] = [...TRICKY, 'countdown', 'confirm'];
-const ALL: readonly ClosePattern[] = [...ALL_BUT_RUNAWAY, 'runaway'];
+/**
+ * `tricks` plus one plain ✕ per trick. openAd picks every list entry with the same chance, so
+ * half of a row's pop-ups are plain (weapons can break them) and half are armoured. With one
+ * `plain` in the list, only 1 in 4 to 1 in 7 pop-ups could be broken, which made the late
+ * chapters hard to play.
+ */
+function halfPlain(tricks: readonly ClosePattern[]): readonly ClosePattern[] {
+  return [...tricks.map((): ClosePattern => 'plain'), ...tricks];
+}
+
+const TRICKY: readonly ClosePattern[] = halfPlain(['decoy', 'hidden', 'swapped']);
+const ALL_BUT_RUNAWAY: readonly ClosePattern[] = halfPlain(['decoy', 'hidden', 'swapped', 'countdown', 'confirm']);
+const ALL: readonly ClosePattern[] = halfPlain(['decoy', 'hidden', 'swapped', 'countdown', 'confirm', 'runaway']);
 
 function wave(kind: MobKind, everySeconds: number, offsetSeconds = 0): ChapterWave {
   return { kind, everySeconds, offsetSeconds };

@@ -1,7 +1,16 @@
 // equipWeapon: picking an owned weapon directly (keys 1–3, weapon slot clicks).
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { createEconomyState, equipWeapon, ownedWeapons, type EconomyState, type ItemId, type WeaponId } from '../../../src/game/economy';
+import {
+  createEconomyState,
+  equipWeapon,
+  holster,
+  ownedWeapons,
+  switchWeapon,
+  type EconomyState,
+  type ItemId,
+  type WeaponId,
+} from '../../../src/game/economy';
 import { createEconomySystems } from '../../../src/game/economy';
 import { createLaneSystems } from '../../../src/game/lane';
 import { step } from '../../../src/game/step';
@@ -20,6 +29,29 @@ describe('equipWeapon', () => {
     expect(equipWeapon(r.economy, 'saw').economy.active).toBe('saw');
   });
 
+  it('takes a holstered weapon back in hand, the same one included (popup-weapons Req 1.3)', () => {
+    const e = { ...createEconomyState(), owned: ['saw'] as ItemId[], active: 'saw' as const, holstered: true };
+    expect(equipWeapon(e, 'saw')).toEqual({
+      economy: { ...e, holstered: false },
+      events: [{ type: 'weaponSwitched', weapon: 'saw' }],
+    });
+    expect(equipWeapon(e, 'hammer').economy).toMatchObject({ active: 'hammer', holstered: false });
+    expect(equipWeapon(e, 'flamethrower')).toEqual({ economy: e, events: [] });
+  });
+  it('holster puts the weapon away once and clears the saw and gun targets (popup-weapons Req 1.2)', () => {
+    const e = { ...createEconomyState(), owned: ['saw'] as ItemId[], active: 'saw' as const, sawTarget: 3, sawCarry: 0.4, gunTarget: 2, gunCarry: 0.5 };
+    const r = holster(e);
+    expect(r.economy).toMatchObject({ active: 'saw', holstered: true, sawTarget: null, sawCarry: 0, gunTarget: null, gunCarry: 0 });
+    expect(r.events).toEqual([{ type: 'weaponHolstered' }]);
+    expect(holster(r.economy)).toEqual({ economy: r.economy, events: [] });
+  });
+  it('switchWeapon takes a holstered weapon back, the only one included (popup-weapons Req 1.4)', () => {
+    const alone = { ...createEconomyState(), holstered: true };
+    expect(switchWeapon(alone, 'next').economy).toMatchObject({ active: 'hammer', holstered: false });
+    expect(switchWeapon({ ...alone, holstered: false }, 'next').events).toEqual([]);
+    const two = { ...alone, owned: ['saw'] as ItemId[] };
+    expect(switchWeapon(two, 'previous').economy).toMatchObject({ active: 'saw', holstered: false });
+  });
   it('ignores a weapon that is not owned, or the one already in the hand', () => {
     const e = createEconomyState();
     expect(equipWeapon(e, 'saw')).toEqual({ economy: e, events: [] });

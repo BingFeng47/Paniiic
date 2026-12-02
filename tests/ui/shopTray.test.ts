@@ -28,10 +28,10 @@ describe('shop tray', () => {
   it('clicking a slot sends one buy for that slot; nothing after unmount (Req 4.6)', () => {
     const { sent, tray, slot } = setup();
     slot(3).click();
-    (slot(4).querySelector('.shop-slot-name') as HTMLElement).click();
+    (slot(5).querySelector('.shop-slot-name') as HTMLElement).click();
     expect(sent).toEqual([
       { type: 'buy', slot: 3 },
-      { type: 'buy', slot: 4 },
+      { type: 'buy', slot: 5 },
     ]);
     const s1 = slot(1);
     tray.unmount();
@@ -55,18 +55,41 @@ describe('shop tray', () => {
   it('shows the key in its own key cap, apart from the price (playtest 25 Nov)', () => {
     const { tray, slot } = setup();
     tray.update(stateWith({ wallet: 0 }));
-    const s4 = slot(4);
-    expect(s4.querySelector('.shop-key')?.textContent).toBe('4');
-    expect(s4.querySelector('.shop-slot-line')?.textContent).toBe('40 KB');
+    const s5 = slot(5);
+    expect(s5.querySelector('.shop-key')?.textContent).toBe('5');
+    expect(s5.querySelector('.shop-slot-line')?.textContent).toBe('30 KB');
     // The key and the price are different elements on different lines.
-    expect(s4.querySelector('.shop-slot-head')?.contains(s4.querySelector('.shop-slot-line'))).toBe(false);
-    for (const n of [1, 2, 3, 4, 5]) {
+    expect(s5.querySelector('.shop-slot-head')?.contains(s5.querySelector('.shop-slot-line'))).toBe(false);
+    for (const n of [1, 2, 3, 4, 5, 6]) {
       expect(slot(n).querySelector('.shop-key')?.textContent).toBe(String(n));
       // The key never shares a text node with the price line.
       expect(slot(n).querySelector('.shop-slot-line')?.querySelector('.shop-key')).toBeNull();
     }
   });
 
+  it('groups the weapons in 1–4 and the lime power-ups in 5–6', () => {
+    const { tray, slot } = setup();
+    tray.update(stateWith({ wallet: 999, owned: ['machineGun'], active: 'machineGun' }));
+    expect([1, 2, 3, 4, 5, 6].map((n) => slot(n).querySelector('.shop-slot-name')?.textContent)).toEqual([
+      'HAMMER', 'E-SAW', 'FLAMER', 'M-GUN', 'POPUP BLOCK', 'SURGE PROT.',
+    ]);
+    for (const n of [1, 2, 3, 4]) {
+      expect(slot(n).classList.contains('is-weapon')).toBe(true);
+      expect(slot(n).classList.contains('is-item')).toBe(false);
+    }
+    for (const n of [5, 6]) {
+      expect(slot(n).classList.contains('is-item')).toBe(true);
+      expect(slot(n).classList.contains('is-weapon')).toBe(false);
+    }
+    expect(slot(4).classList.contains('is-active')).toBe(true);
+    expect((slot(4).querySelector('.shop-slot-upgrade') as HTMLElement).textContent).toBe('UPG .50 CAL60 KB');
+  });
+  it('lights no weapon while it is put away (popup-weapons Req 1.8)', () => {
+    const { tray, slot } = setup();
+    tray.update(stateWith({ owned: ['saw'], active: 'saw', holstered: true }));
+    for (const n of [1, 2, 3, 4]) expect(slot(n).classList.contains('is-active')).toBe(false);
+    expect(slot(2).querySelector('.shop-slot-line')?.textContent).toBe('READY');
+  });
   it('shows slot states, the weapon in the hand and upgrade buttons (Req 11.2)', () => {
     const { tray, slot } = setup();
     tray.update(stateWith({ wallet: 60, owned: ['saw'], active: 'saw', surgeHeld: true }));
@@ -83,22 +106,26 @@ describe('shop tray', () => {
     const up2 = slot(2).querySelector('.shop-slot-upgrade') as HTMLButtonElement;
     expect(up2.classList.contains('is-affordable')).toBe(true); // high RPM 50 <= 60
     // Flamethrower not owned: its slot sells it and shows no upgrade button.
-    expect(slot(3).classList.contains('is-tooExpensive')).toBe(true); // flamer 150
+    expect(slot(3).classList.contains('is-affordable')).toBe(true); // flamer 50 <= 60
     expect((slot(3).querySelector('.shop-slot-upgrade') as HTMLButtonElement).hidden).toBe(true);
-    expect(slot(5).classList.contains('is-held')).toBe(true);
-    for (const n of [1, 2, 3, 4, 5]) {
+    expect(slot(6).classList.contains('is-held')).toBe(true);
+    for (const n of [1, 2, 3, 4, 5, 6]) {
       expect(slot(n).className.match(/is-(affordable|tooExpensive|owned|held)/g)).toHaveLength(1);
     }
+    // With less KB than its price, the slot reads as too expensive.
+    tray.update(stateWith({ wallet: 40, owned: ['saw'], active: 'saw', surgeHeld: true }));
+    expect(slot(3).classList.contains('is-tooExpensive')).toBe(true); // flamer 50 > 40
+    expect(slot(3).className.match(/is-(affordable|tooExpensive|owned|held)/g)).toHaveLength(1);
   });
 
   it('shows "WAIT Ns" on a one-use item while it cools down, then its price again', () => {
     const { tray, slot } = setup();
     tray.update(stateWith({ wallet: 100, blockerReadyTick: 600 }, 0));
-    expect(slot(4).querySelector('.shop-slot-line')?.textContent).toBe('WAIT 10s');
-    expect(slot(4).classList.contains('is-cooldown')).toBe(true);
+    expect(slot(5).querySelector('.shop-slot-line')?.textContent).toBe('WAIT 10s');
+    expect(slot(5).classList.contains('is-cooldown')).toBe(true);
     tray.update(stateWith({ wallet: 100, blockerReadyTick: 600 }, 600));
-    expect(slot(4).querySelector('.shop-slot-line')?.textContent).toBe('40 KB');
-    expect(slot(4).classList.contains('is-affordable')).toBe(true);
+    expect(slot(5).querySelector('.shop-slot-line')?.textContent).toBe('30 KB');
+    expect(slot(5).classList.contains('is-affordable')).toBe(true);
   });
 
   it('shows the fuel gauge only with the flamethrower, and blocker and surge time left (Req 11.3)', () => {

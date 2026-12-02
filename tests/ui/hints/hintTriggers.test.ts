@@ -26,6 +26,12 @@ describe('dueHints', () => {
     expect(dueHints(s, s, [open(7, 'interrupter')])).toEqual([{ id: 'interrupter', anchor: { kind: 'ad', adId: 7 } }]);
     expect(ids(s, s, [open(2, 'fake')])).toEqual([]);
   });
+  it('fires armour on the first adDeflected, anchored on that pop-up (popup-weapons Req 13.1)', () => {
+    const s = base();
+    const bounce = (id: number) => ev({ type: 'adDeflected', id, weapon: 'hammer', x: 3, y: 4 });
+    expect(dueHints(s, s, [bounce(6), bounce(8)])).toEqual([{ id: 'armour', anchor: { kind: 'ad', adId: 6 } }]);
+    expect(ids(s, s, [ev({ type: 'adHit', id: 6, weapon: 'hammer', x: 3, y: 4, amount: 2 })])).toEqual([]);
+  });
   it('fires hatch on adHatched with a lane anchor (ad-pressure Req 8.2)', () => {
     const s = base();
     expect(dueHints(s, s, [ev({ type: 'adHatched', id: 4, mobId: 9 })])).toEqual([

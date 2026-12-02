@@ -2,7 +2,10 @@
  * Browser_Sounds: short synthesized cues for the browser front (browser-front Req 13.1, 13.2).
  *
  * Everything is built from oscillators, filters and seeded noise generated in code; nothing is
- * loaded from files. The recipes follow the `src/core/soundKit.ts` rules: schedule inside
+ * loaded from files. popup-weapons Req 12 adds the weapon cues on pop-ups: a solid metal ding
+ * when a weapon bounces off an armoured pop-up (at most one every DING_GAP_TICKS), a crack for a
+ * hammer hit, glass shattering when a pop-up breaks, and the lane's whiff for a hammer swing
+ * that misses. The recipes follow the `src/core/soundKit.ts` rules: schedule inside
  * `[at, at + durationSec]`, one output gain that fades in from 0 and back to 0, and a stop
  * function that is safe to call twice.
  */
@@ -11,6 +14,7 @@ import {
   createGraph,
   filter,
   hold,
+  mulberry32,
   noiseSource,
   oscillator,
   outputGain,
@@ -20,8 +24,20 @@ import {
   type Graph,
 } from '../../core/soundKit';
 import type { GameEvent } from '../../game/types';
+import { hammerWhiff, LANE_SOUND_SEC } from '../laneSounds';
 
-export type BrowserSoundId = 'adDing' | 'interrupterAlert' | 'adClose' | 'mistakeBuzz' | 'fakeBuzz' | 'closeSkitter' | 'hatch';
+export type BrowserSoundId =
+  | 'adDing'
+  | 'interrupterAlert'
+  | 'adClose'
+  | 'mistakeBuzz'
+  | 'fakeBuzz'
+  | 'closeSkitter'
+  | 'hatch'
+  | 'metalDing'
+  | 'adCrack'
+  | 'adShatter'
+  | 'swingWhiff';
 
 /** Natural length of each sound in seconds; pass these to `AudioEngine.play`. */
 export const BROWSER_SOUND_SEC: Readonly<Record<BrowserSoundId, number>> = Object.freeze({
@@ -32,7 +48,14 @@ export const BROWSER_SOUND_SEC: Readonly<Record<BrowserSoundId, number>> = Objec
   fakeBuzz: 0.4,
   closeSkitter: 0.15,
   hatch: 0.9,
+  metalDing: 0.7,
+  adCrack: 0.18,
+  adShatter: 0.6,
+  swingWhiff: LANE_SOUND_SEC.hammerWhiff,
 });
+
+/** Ticks between two metal dings, so a saw or flame held on armour rings instead of buzzing. */
+export const DING_GAP_TICKS = 12;
 
 const NOISE_SEED = 0x27d4eb2f;
 const BROWSER_LEVEL = 0.45;
@@ -44,6 +67,105 @@ function tone(g: Graph, osc: OscillatorNode, out: AudioNode, start: number, end:
   osc.connect(env);
   env.connect(out);
 }
+
+/**
+ * Weapon on an armoured pop-up: a solid metal ding. Four inharmonic sine partials of a struck
+ * plate (1.0, 2.76, 5.4 and 8.93 × 1250 Hz), 1 ms attack, the highest dying fastest, plus a 4 ms
+ * high-passed noise tick for the strike.
+ */
+export const metalDing: SoundRecipe = (ac, out, at, durationSec) => {
+  const d = safeDuration(durationSec, BROWSER_SOUND_SEC.metalDing);
+  const g = createGraph(ac);
+  const master = outputGain(g, out, at, d, 0.5, 0.03);
+  const attack = Math.min(0.001, d / 50);
+  for (const [ratio, peak, share] of [[1, 0.5, 1], [2.76, 0.3, 0.7], [5.4, 0.18, 0.4], [8.93, 0.1, 0.2]] as const) {
+    const stop = at + d * share;
+    tone(g, oscillator(g, 'sine', 1250 * ratio, at, stop), master, at, stop, peak, attack);
+  }
+  const tickEnd = at + Math.min(d, 0.004);
+  const hp = filter(g, 'highpass', 6000, 0.7, at);
+  const strike = silentGain(g);
+  pluck(strike.gain, at, tickEnd, 0.6, Math.min(0.0005, d / 50));
+  noiseSource(g, at, tickEnd, NOISE_SEED + 21).connect(hp);
+  hp.connect(strike);
+  strike.connect(master);
+  return g.finish();
+};
+
+/** Hammer hit on a plain pop-up: a high-passed noise snap and two short falling clicks. */
+export const adCrack: SoundRecipe = (ac, out, at, durationSec) => {
+  const d = safeDuration(durationSec, BROWSER_SOUND_SEC.adCrack);
+  const end = at + d;
+  const g = createGraph(ac);
+  const master = outputGain(g, out, at, d, BROWSER_LEVEL, 0.02);
+  const snapEnd = at + d * 0.5;
+  const hp = filter(g, 'highpass', 2200, 0.8, at);
+  const snap = silentGain(g);
+  pluck(snap.gain, at, snapEnd, 0.7, Math.min(0.001, d / 50));
+  noiseSource(g, at, snapEnd, NOISE_SEED + 22).connect(hp);
+  hp.connect(snap);
+  snap.connect(master);
+  for (const [from, share] of [[0, 1], [0.35, 0.6]] as const) {
+    const start = at + d * from;
+    const stop = Math.min(end, start + d * 0.3);
+    const click = oscillator(g, 'square', 2400, start, stop);
+    click.frequency.exponentialRampToValueAtTime(700, stop);
+    tone(g, click, master, start, stop, 0.2 * share, Math.min(0.001, d / 50));
+  }
+  return g.finish();
+};
+
+/** Glass pieces in the shatter's tinkle, placed by a fixed seed so every shatter sounds alike. */
+export const GLASS_PINGS = 16;
+const GLASS_SEED = 0x5eed61a5;
+/** The shatter's level: loud enough to hear over a held weapon. */
+export const SHATTER_LEVEL = 0.75;
+
+/**
+ * A pop-up breaks: a small pane of glass shattering.
+ * - crack: 40 ms of noise through a 3 kHz high-pass, the pane giving way,
+ * - hiss: 180 ms of glassy noise whose band-pass falls 6 → 2.5 kHz,
+ * - tinkle: GLASS_PINGS small pieces landing over the first 75% of the sound, crowded at the
+ *   start and thinning out, each a pair of thin-glass sine pings (2.6–7.5 kHz and 2.31 times
+ *   that), 15–90 ms long and quieter the later it lands.
+ */
+export const adShatter: SoundRecipe = (ac, out, at, durationSec) => {
+  const d = safeDuration(durationSec, BROWSER_SOUND_SEC.adShatter);
+  const end = at + d;
+  const g = createGraph(ac);
+  // Above the saw and flame loops (0.6), which may still be roaring, below the gunshot (0.8).
+  const master = outputGain(g, out, at, d, SHATTER_LEVEL, 0.04);
+  const crackEnd = at + Math.min(d, 0.04);
+  const hp = filter(g, 'highpass', 3000, 0.7, at);
+  const crack = silentGain(g);
+  pluck(crack.gain, at, crackEnd, 0.9, Math.min(0.001, d / 50));
+  noiseSource(g, at, crackEnd, NOISE_SEED + 23).connect(hp);
+  hp.connect(crack);
+  crack.connect(master);
+  const hissEnd = at + Math.min(d, 0.18);
+  const bp = filter(g, 'bandpass', 6000, 1.2, at);
+  bp.frequency.exponentialRampToValueAtTime(2500, hissEnd);
+  const hiss = silentGain(g);
+  pluck(hiss.gain, at, hissEnd, 0.45, Math.min(0.002, d / 50));
+  noiseSource(g, at, hissEnd, NOISE_SEED + 24).connect(bp);
+  bp.connect(hiss);
+  hiss.connect(master);
+  const next = mulberry32(GLASS_SEED);
+  for (let i = 0; i < GLASS_PINGS; i++) {
+    // Draw all three values first, so a ping skipped at a tiny duration never shifts the rest.
+    const when = next();
+    const len = 0.015 + 0.075 * next();
+    const freq = 2600 + 4900 * next();
+    const start = at + d * 0.75 * when ** 1.7;
+    const stop = Math.min(end, start + len);
+    if (stop - start < 0.002) continue;
+    const peak = 0.24 * (1 - (0.6 * (start - at)) / d);
+    const attack = Math.min(0.0008, (stop - start) / 4);
+    tone(g, oscillator(g, 'sine', freq, start, stop), master, start, stop, peak, attack);
+    tone(g, oscillator(g, 'sine', freq * 2.31, start, stop), master, start, stop, peak * 0.4, attack);
+  }
+  return g.finish();
+};
 
 /** Clutter ad bounces in: two sine partials (1320 and 1980 Hz), like a little bell. */
 export const adDing: SoundRecipe = (ac, out, at, durationSec) => {
@@ -190,6 +312,11 @@ export const BROWSER_SOUNDS: Readonly<Record<BrowserSoundId, SoundRecipe>> = Obj
   fakeBuzz,
   closeSkitter,
   hatch,
+  metalDing,
+  adCrack,
+  adShatter,
+  // A hammer swing over the browser front that misses sounds like one on the lane.
+  swingWhiff: hammerWhiff,
 });
 
 function soundFor(event: GameEvent): BrowserSoundId | null {
@@ -206,6 +333,14 @@ function soundFor(event: GameEvent): BrowserSoundId | null {
       return 'closeSkitter';
     case 'adHatched':
       return 'hatch';
+    case 'adDeflected':
+      return 'metalDing';
+    case 'adHit':
+      return event.weapon === 'hammer' ? 'adCrack' : null;
+    case 'adDestroyed':
+      return 'adShatter';
+    case 'adSwing':
+      return event.adId === null ? 'swingWhiff' : null;
     default:
       return null;
   }
@@ -231,9 +366,16 @@ export interface BrowserSoundPlayer {
 /** Tracks the voices it starts so the Browser_View can stop them on unmount. */
 export function createBrowserSoundPlayer(audio: Pick<AudioEngine, 'play'>): BrowserSoundPlayer {
   let voices: Voice[] = [];
+  let lastDingTick: number | null = null;
   return {
     play(events) {
       for (const id of browserSoundsFor(events)) {
+        if (id === 'metalDing') {
+          // At most one ding every DING_GAP_TICKS (popup-weapons Req 12.1). A new Run starts over.
+          const tick = events.find((e) => e.type === 'adDeflected')!.tick;
+          if (lastDingTick !== null && tick >= lastDingTick && tick - lastDingTick < DING_GAP_TICKS) continue;
+          lastDingTick = tick;
+        }
         voices.push(audio.play(BROWSER_SOUNDS[id], BROWSER_SOUND_SEC[id], 'sfx'));
       }
       // Keep the list short over a long run. Only the oldest references are dropped; every cue is

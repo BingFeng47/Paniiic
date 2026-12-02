@@ -20,6 +20,7 @@ import { utcDay } from '../../../src/core/clock';
 import { dailySeed } from '../../../src/game/dailySeed';
 import { createDesktopScene } from '../../../src/scenes/desktop/desktopScene';
 import { createResultScreen, type ResultActions } from '../../../src/ui/resultScreen';
+import { createSurvivalGuide } from '../../../src/ui/survivalGuide';
 import { createLeaderboardClient } from '../../../src/core/leaderboard';
 import { createFakeAudioEngine, type FakeAudioEngine } from '../../helpers/audio';
 import { fakeMonitor, trackListeners, type ListenerTracker } from '../../helpers/dom';
@@ -84,6 +85,8 @@ interface SetupOptions {
   readonly defaultSeedSource?: boolean;
   /** Extra registry views, after the lane recorder. */
   readonly extraViews?: readonly (() => SessionView)[];
+  /** Pass the real Survival_Guide, as the shell does; omitted by default so Connect dials at once. */
+  readonly survivalGuide?: boolean;
 }
 
 function setup(systems: readonly System[] = [], monitorScale = 1, options: SetupOptions = {}): Harness {
@@ -118,6 +121,7 @@ function setup(systems: readonly System[] = [], monitorScale = 1, options: Setup
             createResultScreen({ final, audio, startLoop: resultLoop.start, ...OFFLINE_GUESTBOOK, ...actions }),
         }),
     ...(options.viewPrefs === undefined ? {} : { viewPrefs: options.viewPrefs }),
+    ...(options.survivalGuide ? { survivalGuide: createSurvivalGuide } : {}),
   });
   scene.mount(document.body);
   mounted.push(scene);
@@ -803,6 +807,89 @@ describe('desktop scene: Retry and Main menu (replay-flow Req 2, 3, 4)', () => {
       }),
       { numRuns: 25 },
     );
+  });
+});
+
+describe('desktop scene: Survival_Guide after the boot', () => {
+  const guideEl = (root: HTMLElement) => root.querySelector('.survival-guide');
+  const rollButton = (root: HTMLElement) => q<HTMLButtonElement>(root, '.survival-guide .guide-roll');
+
+  it('covers the desktop as soon as it mounts, before any dial, with the desktop inert', () => {
+    const { root, loop, audio } = setup([], 1, { survivalGuide: true });
+    expect(guideEl(root)).not.toBeNull();
+    expect(root.lastElementChild).toBe(guideEl(root));
+    expect(audio.played()).toContain('startupChime');
+    expect(root.classList.contains('is-session')).toBe(false);
+    expect(loop.startCount()).toBe(0);
+    const others = [...root.children].filter((c) => c !== guideEl(root));
+    expect(others.length).toBeGreaterThan(0);
+    expect(others.every((c) => c.hasAttribute('inert'))).toBe(true);
+    expect(document.activeElement).toBe(rollButton(root));
+  });
+
+  it("Let's roll closes the guide and wakes the desktop without dialing", () => {
+    const { root, loop } = setup([], 1, { survivalGuide: true });
+    rollButton(root).click();
+    expect(guideEl(root)).toBeNull();
+    expect(root.querySelectorAll('[inert]')).toHaveLength(0);
+    expect(root.classList.contains('is-session')).toBe(false);
+    expect(loop.startCount()).toBe(0);
+  });
+
+  it("after Let's roll, Connect dials at once", () => {
+    const { root, loop } = setup([], 1, { survivalGuide: true });
+    rollButton(root).click();
+    connectFromIcon(root);
+    expect(guideEl(root)).toBeNull();
+    expect(root.classList.contains('is-session')).toBe(true);
+    expect(root.querySelector('.dialer-progress')).not.toBeNull();
+    expect(loop.startCount()).toBe(1);
+  });
+
+  it('no Session can start while the guide is shown', () => {
+    const { root, loop } = setup([], 1, { survivalGuide: true });
+    root.querySelectorAll('[inert]').forEach((el) => el.removeAttribute('inert')); // reach the icons anyway
+    connectFromIcon(root);
+    expect(root.classList.contains('is-session')).toBe(false);
+    expect(loop.startCount()).toBe(0);
+  });
+
+  it('Retry dials again without showing the guide', () => {
+    const { root, loop, resultLoop, deliver } = setup([scheduledDamage([{ tick: 5, amount: 100 }])], 1, {
+      survivalGuide: true,
+    });
+    rollButton(root).click();
+    connectFromIcon(root);
+    deliver(MAX_FRAME_TICKS);
+    deliver(30); // juice-and-endings End_Transition
+    retryResult(root, resultLoop);
+    expect(guideEl(root)).toBeNull();
+    expect(root.classList.contains('is-session')).toBe(true);
+    expect(loop.startCount()).toBe(2);
+  });
+
+  it('Shut Down... does nothing while the guide is shown', () => {
+    const { root, signals } = setup([], 1, { survivalGuide: true });
+    root.querySelectorAll('[inert]').forEach((el) => el.removeAttribute('inert')); // reach the menu anyway
+    chooseFromStart(root, 'shutDown');
+    expect(signals).toEqual([]);
+  });
+
+  it('unmounting while the guide is shown removes it and leaves nothing listening', () => {
+    const { scene, loop } = setup([], 1, { survivalGuide: true });
+    scene.unmount();
+    expect(document.querySelector('.survival-guide')).toBeNull();
+    expect(loop.startCount()).toBe(0);
+    expect(doc.count()).toBe(0);
+    expect(win.count()).toBe(0);
+  });
+
+  it('every new desktop visit (each boot) shows the guide again', () => {
+    const first = setup([], 1, { survivalGuide: true });
+    rollButton(first.root).click();
+    first.scene.unmount();
+    const second = setup([], 1, { survivalGuide: true });
+    expect(guideEl(second.root)).not.toBeNull();
   });
 });
 

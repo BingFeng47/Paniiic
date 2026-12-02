@@ -24,6 +24,7 @@ each milestone adds to the "How we used Kiro" story.
 | 10 | `ad-pressure` | requirements | Playtest feedback, 23 Nov. Open clutter ads slow the download and hatch zombies, the ad limit counts clutter only, lane-cover ads from pinch 1, line quality (damaged modem downloads slower). | 24–25 Nov | Spec that changes shipped specs, PBT, `add-ad` skill, `playtester` agent |
 | 11 | `pacing-and-economy` | requirements | About 3:00 runs with a slow start and a ramp, boss on download progress, lower drops and higher prices, combos, bot cursor travel, new balance targets and a tuning pass. | 25–27 Nov | Spec, `zombie-sim` MCP, `balance-tuner` agent, balance hook |
 | 12 | `leaderboard` | requirements | Daily seed, run stats and score, score receipt, guestbook name entry, Supabase Hall of Fame on the title screen. | 26–28 Nov | Spec, PBT (score), `retro-copy` steering, Playwright checks |
+| 13 | `popup-weapons` | 1 task open (browser playtest) | Request, 2 Dec. Every weapon works on pop-ups: hammer cracks, saw cuts, flame chars the corners, gun holes. Plain pop-ups break at the tank's HP; trick pop-ups and fake buttons are armoured (metal ding). Right-click or Esc puts the weapon away for the mouse pointer. Weapon cursor and effects over the browser front. | 2–3 Dec | Spec that changes shipped specs, PBT, `playtester` agent |
 | – | bugfix specs | – | At least one real bug fixed through a bugfix spec. | as they come | Bugfix spec, PBT |
 | – | submission | – | Deploy, video, writeup, blog. | 2–4 Dec | `/submission` steering |
 
@@ -62,6 +63,9 @@ changes, so nothing falls between specs.
 | 7 Ads | Open clutter slows the download and hatches zombies; clutter-only ad limit; lane cover from pinch 1 | `ad-pressure` |
 | 8 Cross-front | Clutter → slower download and hatched zombies; damaged modem → slower download | `ad-pressure` |
 | 1 Flow, 12 Score | Score receipt, guestbook name entry, Hall of Fame, daily seed | `leaderboard` |
+| 6 Economy | Pointer mode (right-click / Esc), weapons on plain pop-ups, damage marks | `popup-weapons` |
+| 7 Ads | Armoured tricky pop-ups and fake buttons, metal ding, `armour` hint | `popup-weapons` |
+| 8 Cross-front | Lane weapons break plain pop-ups; a broken interrupter resumes the download | `popup-weapons` |
 
 ## Planned Kiro setup (added when the milestone needs it)
 

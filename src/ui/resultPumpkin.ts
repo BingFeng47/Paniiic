@@ -15,7 +15,7 @@
  *     path.pumpkin-stem, path.pumpkin-leaf, path.pumpkin-vein
  *     g.pumpkin-face > path.pumpkin-lit × 3 (lower rims) + path.pumpkin-hole × 3 (eyes, grin)
  */
-const SVG_NS = 'http://www.w3.org/2000/svg';
+import { svgEl } from './svgEl';
 
 /** A three-lobed leaf pointing up, stem end at (0, 0), about 32 × 24 units. */
 const LEAF = 'M0 0 C-4 -2 -12 -2 -16 -8 C-11 -9 -9 -12 -10 -18 C-5 -15 -3 -17 0 -24 C3 -17 5 -15 10 -18 C9 -12 11 -9 16 -8 C12 -2 4 -2 0 0 Z';
@@ -31,17 +31,6 @@ const FACE_HOLES = [LEFT_EYE, RIGHT_EYE, GRIN] as const;
 
 /** Gradient ids must be unique in the document, and the screen may hold more than one pumpkin. */
 let nextId = 0;
-
-function svgEl<K extends keyof SVGElementTagNameMap>(
-  tag: K,
-  attrs: Readonly<Record<string, string | number>>,
-  ...children: SVGElement[]
-): SVGElementTagNameMap[K] {
-  const el = document.createElementNS(SVG_NS, tag);
-  for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, String(value));
-  for (const child of children) el.appendChild(child);
-  return el;
-}
 
 const rib = (className: string, cx: number, rx: number, ry: number): SVGEllipseElement =>
   svgEl('ellipse', { class: className, cx, cy: 72, rx, ry });

@@ -7,7 +7,7 @@ import type { EnemyKind } from '../laneTypes';
 export type WeaponId = 'hammer' | 'saw' | 'flamethrower' | 'machineGun';
 export type ItemId =
   | 'heavyHead' | 'saw' | 'highRpm' | 'flamethrower' | 'bigTank' | 'blocker' | 'surge' | 'machineGun' | 'cal50';
-/** 1–3 and 6 are weapons, 4–5 one-use items. The machine gun took 6 so the older keys keep their meaning. */
+/** 1–4 are weapons (hammer, saw, flamethrower, machine gun), 5–6 one-use items (pop-up blocker, surge protector). */
 export type ShopSlot = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface Packet {
@@ -29,6 +29,13 @@ export interface LanePointer {
   readonly down: boolean;
 }
 
+/** The pointer over the browser front, in Screen px (popup-weapons Req 4). */
+export interface AdPointer {
+  readonly x: number;
+  readonly y: number;
+  readonly down: boolean;
+}
+
 export interface EconomyState {
   readonly balance: EconomyBalance;
   readonly wallet: number;
@@ -40,7 +47,11 @@ export interface EconomyState {
   /** Weapons and upgrades bought, in buy order. The blocker and surge never appear here. */
   readonly owned: readonly ItemId[];
   readonly active: WeaponId;
+  /** The weapon is put away and the player has the mouse pointer (popup-weapons Req 1). */
+  readonly holstered: boolean;
   readonly pointer: LanePointer | null;
+  /** Latest pointer over the browser front, or null before the first one. */
+  readonly adPointer: AdPointer | null;
   readonly sawTarget: number | null;
   readonly sawCarry: number;
   /** Flamethrower fuel in seconds. */
@@ -79,11 +90,24 @@ export type LanePointerCommand = {
 };
 export type BuyCommand = { readonly type: 'buy'; readonly slot: ShopSlot };
 export type SwitchCommand = { readonly type: 'switchWeapon'; readonly direction: 'next' | 'previous' };
-/** Picks an owned weapon directly (keys 1–3 and 6, clicking a weapon slot). Unowned weapons are ignored. */
+/** Picks an owned weapon directly (keys 1–4, clicking a weapon slot). Unowned weapons are ignored. */
 export type EquipCommand = { readonly type: 'equipWeapon'; readonly weapon: WeaponId };
-export type EconomyCommand = LanePointerCommand | BuyCommand | SwitchCommand | EquipCommand;
+/** Puts the weapon away: right-click or Esc (popup-weapons Req 1.2). */
+export type HolsterCommand = { readonly type: 'holster' };
+/** The pointer over the browser front in Screen px, and whether the primary button is held. */
+export type AdPointerCommand = { readonly type: 'adPointer'; readonly x: number; readonly y: number; readonly down: boolean };
+/** A hammer press over the browser front, in Screen px (popup-weapons Req 5.1). */
+export type AdHammerCommand = { readonly type: 'adHammer'; readonly x: number; readonly y: number };
+export type EconomyCommand =
+  | LanePointerCommand
+  | BuyCommand
+  | SwitchCommand
+  | EquipCommand
+  | HolsterCommand
+  | AdPointerCommand
+  | AdHammerCommand;
 
-export type KbReason = 'packet' | 'adClosed' | 'fakeButton' | 'purchase' | 'combo';
+export type KbReason = 'packet' | 'adClosed' | 'adDestroyed' | 'fakeButton' | 'purchase' | 'combo';
 export type BuyRejectReason = 'tooExpensive' | 'owned' | 'held' | 'cooldown';
 
 export type EconomyEventBody =
@@ -94,6 +118,7 @@ export type EconomyEventBody =
   | { readonly type: 'itemBought'; readonly item: ItemId; readonly price: number }
   | { readonly type: 'buyRejected'; readonly slot: ShopSlot; readonly reason: BuyRejectReason }
   | { readonly type: 'weaponSwitched'; readonly weapon: WeaponId }
+  | { readonly type: 'weaponHolstered' }
   | { readonly type: 'blockerStarted' }
   | { readonly type: 'blockerEnded' }
   | { readonly type: 'adBlocked'; readonly id: number }
@@ -104,5 +129,14 @@ export type EconomyEventBody =
   /**
    * One machine-gun bullet at the pointer (Lane_Units); `hit` is the Enemy id or null on a miss.
    * `heavy` is true once the .50 cal upgrade is owned, for its louder shot and bigger flash.
+   * With `front: 'ads'` the bullet flew over the browser front: x and y are Screen px and `hit` is
+   * an Ad id or null (popup-weapons Req 8.2). Lane bullets carry no `front`.
    */
-  | { readonly type: 'gunFired'; readonly x: number; readonly y: number; readonly hit: number | null; readonly heavy: boolean };
+  | {
+      readonly type: 'gunFired';
+      readonly x: number;
+      readonly y: number;
+      readonly hit: number | null;
+      readonly heavy: boolean;
+      readonly front?: 'ads';
+    };

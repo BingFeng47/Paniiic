@@ -741,6 +741,23 @@
   pointer-events: none;
 }
 
+/* ---- Weapon_Overlay (popup-weapons Req 10.1): the weapon over the browser front ------------ */
+/* Above the Ad_Layer (1) and the hint balloons (2) in the session overlay; never takes input. */
+.weapon-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1024px;
+  height: 740px;
+  z-index: 6;
+  pointer-events: none;
+}
+/* While the weapon cursor is drawn over the browser front, the mouse pointer hides under it. */
+.scene-desktop.is-weapon-cursor,
+.scene-desktop.is-weapon-cursor * {
+  cursor: none !important;
+}
+
 /* ---- Mission_Note (player-guide Req 1.1-1.3) ----------------------------------------------- */
 /* Inside div.wallpaper (z-index 0), so every window sits above it; never takes pointer input. */
 .mission-note {

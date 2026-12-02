@@ -7,7 +7,7 @@ import { DEFAULT_ECONOMY_BALANCE } from '../../src/game/balance/economy';
 import { createEconomyState, PACKET_Y, type EconomyState } from '../../src/game/economy';
 import type { GameState, InputCommand } from '../../src/game/types';
 import { createLaneLayout, LANE_CANVAS_H, LANE_CANVAS_W } from '../../src/render/laneLayout';
-import { createLaneView, offFeedLaneY, packetAlpha, slotForKey } from '../../src/render/laneView';
+import { createLaneView, heldSound, offFeedLaneY, packetAlpha, slotForKey, weaponFiring } from '../../src/render/laneView';
 import type { SpriteAtlas } from '../../src/render/sprites/atlas';
 import { ENTITY_LOOKS } from '../../src/render/sprites/entities';
 import { createFakeAudioEngine } from '../helpers/audio';
@@ -184,6 +184,115 @@ describe('Lane_View economy input', () => {
     const { view, state, audio } = setup({ active: 'saw', owned: ['saw'], pointer: { x: 1, y: 1, down: true } });
     view.update(state, []);
     expect(audio.played()).toContain('sawWhine');
+    view.unmount();
+    expect(audio.activeVoices()).toEqual([]);
+  });
+  it('idles the saw motor while the saw is in hand, revs it while cutting, and stops it with another weapon or at the end', () => {
+    const { view, state, audio } = setup({ active: 'saw', owned: ['saw'] });
+    const saws = () => audio.activeVoices().map((v) => v.name).filter((n) => n.startsWith('saw'));
+    const economy = state.economy!;
+    view.update(state, []);
+    expect(saws()).toEqual(['sawIdle']);
+    const cutting = { ...state, tick: 1, economy: { ...economy, pointer: { x: 1, y: 1, down: true } } };
+    view.update(cutting, []);
+    expect(saws()).toEqual(['sawWhine']);
+    view.update({ ...state, tick: 2 }, []);
+    expect(saws()).toEqual(['sawIdle']);
+    view.update({ ...state, tick: 3, economy: { ...economy, active: 'hammer' } }, []);
+    expect(saws()).toEqual([]);
+    view.update({ ...state, tick: 4 }, []);
+    expect(saws()).toEqual(['sawIdle']);
+    view.update({ ...cutting, tick: 5, phase: 'lost' }, []);
+    expect(saws()).toEqual([]);
+    view.unmount();
+  });
+  it('holstered: nothing fires or loops, the canvas shows the normal pointer (popup-weapons Req 1.5, 1.8)', () => {
+    const { view, state, audio } = setup({ active: 'saw', owned: ['saw'], holstered: true, pointer: { x: 1, y: 1, down: true } });
+    const e = state.economy!;
+    expect(weaponFiring(e)).toEqual({ saw: false, flame: false, gun: false });
+    expect(heldSound(state, 'saw')).toBe('off');
+    view.update(state, []);
+    expect(document.querySelector('.lane-view')!.classList.contains('is-holstered')).toBe(true);
+    expect(audio.activeVoices().map((v) => v.name).filter((n) => n.startsWith('saw'))).toEqual([]);
+    view.update({ ...state, tick: 1, economy: { ...e, holstered: false } }, []);
+    expect(document.querySelector('.lane-view')!.classList.contains('is-holstered')).toBe(false);
+    view.unmount();
+  });
+  it('weaponFiring per front: the browser front fires only while the lane is not down (popup-weapons Req 4.4)', () => {
+    const e = { ...createEconomyState(), owned: ['saw' as const], active: 'saw' as const };
+    const ads = { ...e, adPointer: { x: 300, y: 200, down: true } };
+    expect(weaponFiring(ads, 'ads').saw).toBe(true);
+    expect(weaponFiring(ads, 'lane').saw).toBe(false);
+    const both = { ...ads, pointer: { x: 1, y: 1, down: true } };
+    expect(weaponFiring(both, 'lane').saw).toBe(true);
+    expect(weaponFiring(both, 'ads').saw).toBe(false);
+    // The saw loop revs for a cut on either front.
+    expect(heldSound({ ...laneWith([]), economy: ads }, 'saw')).toBe('high');
+  });
+  it('a press dragged in from the browser front keeps firing on the lane (popup-weapons Req 10.5)', () => {
+    const { view, canvas, sent, state } = setup({ active: 'saw', owned: ['saw'] });
+    canvas.dispatchEvent(new MouseEvent('pointermove', { clientX: 300, clientY: 220, buttons: 1, bubbles: true }));
+    view.update(state, []);
+    expect(sent.filter((c) => c.type === 'lanePointer').at(-1)).toMatchObject({ down: true });
+    canvas.dispatchEvent(new MouseEvent('pointermove', { clientX: 310, clientY: 220, buttons: 0, bubbles: true }));
+    view.update({ ...state, tick: 1 }, []);
+    expect(sent.filter((c) => c.type === 'lanePointer').at(-1)).toMatchObject({ down: false });
+    view.unmount();
+  });
+  it('heldSound: off without the weapon or after the Run, idle in hand, high while firing', () => {
+    const { view, state } = setup();
+    const e = state.economy!;
+    const down = { x: 1, y: 1, down: true };
+    for (const weapon of ['saw', 'flamethrower'] as const) {
+      expect(heldSound(state, weapon)).toBe('off');
+      expect(heldSound({ ...state, economy: undefined }, weapon)).toBe('off');
+      expect(heldSound({ ...state, economy: { ...e, active: weapon } }, weapon)).toBe('idle');
+      const firing = { ...state, economy: { ...e, active: weapon, pointer: down } };
+      expect(heldSound(firing, weapon)).toBe('high');
+      expect(heldSound({ ...firing, phase: 'won' }, weapon)).toBe('off');
+    }
+    // The other weapon in hand, or a dry tank, is not this weapon firing.
+    expect(heldSound({ ...state, economy: { ...e, active: 'saw', pointer: down } }, 'flamethrower')).toBe('off');
+    expect(heldSound({ ...state, economy: { ...e, active: 'flamethrower', pointer: down, fuel: 0 } }, 'flamethrower')).toBe('idle');
+    view.unmount();
+  });
+  it('leaks gas while the flamethrower is in hand, roars while firing, and blows off once each time the flame lets go', () => {
+    const { view, state, audio } = setup({ active: 'flamethrower', owned: ['flamethrower'] });
+    const flames = () => audio.activeVoices().map((v) => v.name).filter((n) => n === 'flameIdle' || n === 'flameRoar');
+    const blowoffs = () => audio.played().filter((n) => n === 'flameBlowoff').length;
+    const e = state.economy!;
+    const down = { x: 1, y: 1, down: true };
+    const at = (tick: number, economy: Partial<EconomyState> = {}, phase = state.phase): GameState => ({
+      ...state,
+      tick,
+      phase,
+      economy: { ...e, ...economy },
+    });
+    view.update(at(0), []);
+    expect(flames()).toEqual(['flameIdle']);
+    view.update(at(1, { pointer: down }), []);
+    expect(flames()).toEqual(['flameRoar']);
+    expect(blowoffs()).toBe(0);
+    // Released: back to the leak, with one blow-off.
+    view.update(at(2), []);
+    expect(flames()).toEqual(['flameIdle']);
+    expect(blowoffs()).toBe(1);
+    view.update(at(3), []);
+    view.update(at(3), []); // a frame with no Ticks
+    expect(blowoffs()).toBe(1);
+    // Out of fuel while held: the flame lets go, so it blows off too.
+    view.update(at(4, { pointer: down }), []);
+    view.update(at(5, { pointer: down, fuel: 0, flameLatched: true }), []);
+    expect(flames()).toEqual(['flameIdle']);
+    expect(blowoffs()).toBe(2);
+    // Switching weapon or the Run ending while firing: silence, no blow-off.
+    view.update(at(6, { pointer: down }), []);
+    view.update(at(7, { pointer: down, active: 'hammer' }), []);
+    expect(flames()).toEqual([]);
+    view.update(at(8, { pointer: down }), []);
+    view.update(at(9, { pointer: down }, 'lost'), []);
+    expect(flames()).toEqual([]);
+    expect(blowoffs()).toBe(2);
     view.unmount();
     expect(audio.activeVoices()).toEqual([]);
   });

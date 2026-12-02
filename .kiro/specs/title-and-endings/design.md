@@ -550,7 +550,9 @@ DOM (contract for `title.css`):
 
 ```
 div.scene.scene-title.crt-on
-  div.title-night  aria-hidden="true"      moon, two telephone poles and a sagging wire (CSS only)
+  div.title-sky    aria-hidden="true"      the storm (CSS only): div.title-moon, div.title-flash × 3,
+                                          div.title-bolt × 3, div.title-clouds × 2 (back, front)
+  div.title-night  aria-hidden="true"      two telephone poles and a sagging wire (CSS only)
   div.title-card
     h1.title-wordmark  data-text="PANIIIC"  "PANIIIC"
     p.title-subtitle   "a Phantom 98 nightmare"
@@ -729,6 +731,7 @@ export const RESULT_COPY = {
     staticText: 'NO CARRIER',
     windowTitle: 'Connection Terminated',
     message: 'The connection was terminated by the remote computer.',
+    headline: { double: 'Double, double,', toil: 'toil and trouble...', struggle: 'my dial-up connection is a struggle' },
     file: 'SKELETON_DATING_SIM.EXE',
     fileNote: 'Estimated time left: forever',
   },
@@ -785,7 +788,8 @@ div.result-screen.is-won|is-lost  role="dialog" aria-modal="true" aria-labelledb
       lost: p.result-message "The connection was terminated by the remote computer."  (reveal)
             div.result-bar (fill width = downloadPercent %) + span "37%"                (reveal)
       reveal (both):
-            h2.result-headline "You're safe for now, but not forever" + svg pumpkin   (won only)
+            h2.result-headline  won:  "You're safe for now, but not forever" + svg pumpkin
+                                lost: "Double, double, toil and trouble... my dial-up connection is a struggle" + svg cauldron
             div.result-file > iconEl('file') + span.result-file-name + span.result-file-note
             dl.result-stats > (dt + dd) × 3
             div.result-buttons > button.btn.btn-default.result-back "Back to Desktop"
@@ -827,19 +831,25 @@ do not clash with the existing window `--c-title-*` tokens.
 | `--c-static-dark` | `#1a1a1a` | static grain |
 | `--c-static-text` | `#f2f2f2` | NO CARRIER |
 
-- `title.css`: `.scene-title` fills the Screen with the night gradient; `.title-night` draws the
-  moon, two poles and a wire with borders and gradients (no images); the wordmark uses
+- `title.css`: `.scene-title` fills the Screen with the night gradient; `.title-sky` holds the
+  moon, two cloud banks drifting left (110 s and 180 s loops) and three lightning strikes in a
+  7.5 s cycle, 2.3–2.7 s apart, each a double pulse inside 150 ms that lights the clouds (still
+  under reduced motion, with no lightning); `.title-night` draws two poles and a wire in front of
+  the sky, so they stay black during a strike, with borders and gradients (no images); the wordmark uses
   `--font-bios` at 96 px with a glow and a 4 s flicker animation, plus a red ghost copy offset by
   2 px that jitters for 120 ms every few seconds; the subtitle uses `--font-wordmark` in italics;
-  the two buttons are 180 × 32 px chrome buttons stacked under the subtitle; `.options-backdrop`
+  the buttons are double-size chrome buttons (360 × 46 px, 28 px text, 2 px bevel rings) stacked
+  20 px apart under the subtitle; `.options-backdrop`
   covers the Screen and centres the 320 px dialog.
 - `result.css`: `.result-screen` is `position: absolute; inset: 0; z-index: 6` (the Start_Menu
   is 5) over the whole Screen including the Taskbar, with the result backdrop; `.result-window`
-  is a 420 px centred window reusing the desktop chrome classes; `.result-static` layers
+  is a 440 px centred window reusing the desktop chrome frame and buttons, themed per ending
+  (win: orange pumpkin night; lose: green cauldron swamp, shown after the static); `.result-static` layers
   repeating gradients of the two static tokens and moves them with a `steps(6)` animation at
   80 ms per step, with "NO CARRIER" blinking in the middle.
 - Both files add `@media (prefers-reduced-motion: reduce)` blocks that stop the flicker, the
-  jitter and the static movement (a still noise frame stays).
+  jitter and the static movement (a still noise frame stays), the title storm (still clouds,
+  no lightning) and the banner art (still pumpkin and cauldron, no shiver or stutter).
 - `crt-on` on the title root reuses the existing keyframes in `monitor.css` (Req 2.1).
 
 ## Data Models

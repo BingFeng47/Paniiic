@@ -79,8 +79,8 @@ describe('shop items, upgrades and slot order', () => {
       'flamethrower', 'bigTank', 'rejected:owned',
     ]);
     expect(nextItem(1, e)).toBeNull();
-    expect(nextItem(4, e)).toBe('blocker');
-    expect(nextItem(5, e)).toBe('surge');
+    expect(nextItem(5, e)).toBe('blocker');
+    expect(nextItem(6, e)).toBe('surge');
     expect(e.spent).toBe(P.heavyHead + P.saw + P.highRpm + P.flamethrower + P.bigTank);
   });
 
@@ -107,11 +107,11 @@ describe('shop items, upgrades and slot order', () => {
   });
 
   it('the blocker starts its window and the surge is held; neither is owned', () => {
-    const blocker = buy(econ({ wallet: P.blocker }), 4, 10);
+    const blocker = buy(econ({ wallet: P.blocker }), 5, 10);
     expect(blocker.economy.blockerUntilTick).toBe(10 + secondsToTicks(B.blockerSeconds));
     expect(blocker.events.map((x) => x.type)).toContain('blockerStarted');
     expect(blocker.economy.owned).toEqual([]);
-    const surge = buy(econ({ wallet: P.surge }), 5, 10);
+    const surge = buy(econ({ wallet: P.surge }), 6, 10);
     expect(surge.economy).toMatchObject({ surgeHeld: true, owned: [], surgeUntilTick: null });
   });
 
@@ -121,9 +121,9 @@ describe('shop items, upgrades and slot order', () => {
     expect(poor.economy.wallet).toBe(P.saw - 1);
     const owned = buy(econ({ wallet: 999, owned: ['heavyHead'] }), 1, 1);
     expect(owned.events).toEqual([{ type: 'buyRejected', slot: 1, reason: 'owned' }]);
-    const held = buy(econ({ wallet: 999, surgeHeld: true }), 5, 1);
-    expect(held.events).toEqual([{ type: 'buyRejected', slot: 5, reason: 'held' }]);
-    expect(slotStatus(5, econ({ wallet: 0, surgeHeld: true }))).toBe('held');
+    const held = buy(econ({ wallet: 999, surgeHeld: true }), 6, 1);
+    expect(held.events).toEqual([{ type: 'buyRejected', slot: 6, reason: 'held' }]);
+    expect(slotStatus(6, econ({ wallet: 0, surgeHeld: true }))).toBe('held');
   });
 
   it('switching cycles owned weapons hammer → saw → flamethrower and wraps', () => {
@@ -297,7 +297,7 @@ describe('pop-up blocker', () => {
     const s = withEconomy([], patch);
     const ad = (id: number, kind: Ad['kind']): Ad => ({
       id, kind, pattern: kind === 'fake' ? null : 'plain', rect: { x: 0, y: 0, w: 100, h: 80 },
-      openTick: 0, copy: 0, laneCover: false, stage: 'main', corner: null, closeAt: null, jumps: 0,
+      openTick: 0, copy: 0, laneCover: false, stage: 'main', corner: null, closeAt: null, jumps: 0, damage: 0, burnUntilTick: null,
     });
     return { ...s, ads: { ...initialAds(DEFAULT_AD_BALANCE), nextId: 3, ads: [ad(1, 'clutter'), ad(2, 'fake')] } };
   }

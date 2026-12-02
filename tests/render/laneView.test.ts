@@ -16,6 +16,8 @@ import { SHAKE_TICKS, shakeOffset } from '../../src/render/laneEffects';
 import { LANE_CANVAS_H, LANE_CANVAS_W } from '../../src/render/laneLayout';
 import { createLaneView, laneDpr, MAX_DPR, rumbleAt } from '../../src/render/laneView';
 import { noSignalFrame } from '../../src/render/cctv/cctvDraw';
+import { sawSparkColour } from '../../src/render/sawSparks';
+import { createEconomyState } from '../../src/game/economy';
 import type { SpriteAtlas } from '../../src/render/sprites/atlas';
 import { ENTITY_LOOKS, type AnimationName } from '../../src/render/sprites/entities';
 import { LANE_COPY } from '../../src/ui/laneCopy';
@@ -477,6 +479,34 @@ describe('createLaneView: CCTV camera layer (lane-cctv)', () => {
     // Nothing from the camera (blends, noise images) comes after the cursor.
     const after = frame.slice(hammer + 1);
     expect(after.filter((c) => c === 'drawImage' || c.startsWith('set:globalCompositeOperation=c') || c.startsWith('set:globalCompositeOperation=m'))).toEqual([]);
+    view.unmount();
+  });
+
+  it('draws saw sparks over the saw cursor while it cuts, and none while it idles', () => {
+    const { ctx: g, calls } = recordingContext();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(g as never);
+    const { laneHost, ctx } = setup();
+    const view = createLaneView({ atlas: boxAtlas, devicePixelRatio: () => 1 });
+    view.mount(ctx);
+    laneHost.querySelector('canvas')!.dispatchEvent(new MouseEvent('pointermove', { clientX: 400, clientY: 300 }));
+    const base = laneWith([]);
+    const saw = { ...createEconomyState(), active: 'saw' as const, owned: ['saw' as const] };
+    const sparkStrokes = (frame: readonly string[]) => frame.filter((c) => c === `set:strokeStyle=${sawSparkColour(0)}`);
+
+    const idleFrom = calls.length;
+    for (let tick = 0; tick < 5; tick++) view.update({ ...base, tick, economy: saw }, []);
+    expect(sparkStrokes(calls.slice(idleFrom))).toEqual([]);
+
+    const cutting = { ...saw, pointer: { x: 100, y: 30, down: true } };
+    view.update({ ...base, tick: 5, economy: cutting }, []);
+    const from = calls.length;
+    view.update({ ...base, tick: 6, economy: cutting }, []);
+    const frame = calls.slice(from);
+    const cursor = frame.lastIndexOf(`fillRect:${ENTITY_LOOKS.saw.colour}`);
+    expect(cursor).toBeGreaterThanOrEqual(0);
+    const after = frame.slice(cursor + 1);
+    expect(sparkStrokes(after).length).toBeGreaterThan(0);
+    expect(after).toContain('set:globalCompositeOperation=lighter');
     view.unmount();
   });
 

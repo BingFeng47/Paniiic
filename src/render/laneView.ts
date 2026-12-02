@@ -11,8 +11,8 @@
  *   (Req 5.4). Leaving the canvas, for example onto a Lane_Cover Ad in the Ad_Layer (a sibling
  *   subtree stacked over the Lane_Dock, so its presses never reach the canvas), sends one
  *   `lanePointer` with `down: false` parked off the feed (ad-pressure Req 6.4).
- *   On `document`: keys 1–3 equip an owned weapon (else buy it), Shift + 1–3 buy the slot's
- *   next item (the upgrade), 4–5 buy (`src/ui/weaponControls.ts`); Q / wheel up
+ *   On `document`: keys 1–4 equip an owned weapon (else buy it), Shift + 1–4 buy the slot's
+ *   next item (the upgrade), 5–6 buy (`src/ui/weaponControls.ts`); Q / wheel up
  *   `switchWeapon previous`, E / wheel down `next` (Req 5.1, 5.2). Ignored while focus is in a
  *   text field.
  *   The view never writes to the state; `ctx.send` is its only way to change the Run (Req 11.4).
@@ -78,7 +78,6 @@ import {
   type LaneLayout,
 } from './laneLayout';
 import {
-  drawAimMark,
   drawDriftingFog,
   drawManholeGlow,
   drawScenery,
@@ -89,7 +88,7 @@ import {
 } from './laneScenery';
 import { LANE_SOUND_SEC, LANE_SOUNDS, laneSoundsFor } from './laneSounds';
 import { getDefaultAtlas, type SpriteAtlas } from './sprites/atlas';
-import { ENTITY_LOOKS, SWING_TICKS, type AnimationName, type SpriteEntity } from './sprites/entities';
+import { ENTITY_LOOKS, type AnimationName, type SpriteEntity } from './sprites/entities';
 import { frameIndex } from './sprites/frames';
 import { animationSpec } from './sprites/animationTable';
 import {
@@ -104,8 +103,10 @@ import {
 } from './economySounds';
 import { comboTextAt, latestCombo, type ComboShow } from './comboDisplay';
 import { drawFlame, EMPTY_FLAME, stepFlame, type FlameState } from './flameParticles';
-import { drawGunFx, EMPTY_GUN_FX, gunScale, muzzleFor, stepGunFx, type GunFxState } from './gunEffects';
-import { muzzleBehind, WEAPON_TILT } from './weaponPose';
+import { drawGunFx, EMPTY_GUN_FX, stepGunFx, type GunFxState } from './gunEffects';
+import { drawSawSparks, EMPTY_SAW_SPARKS, sawBladeAt, stepSawSparks, type SawSparkState } from './sawSparks';
+import { drawSprite, drawWeaponCursor, FLAME_NOZZLE_GAP, HAMMER_HOTSPOT, weaponFiring } from './weaponCursor';
+import { muzzleBehind } from './weaponPose';
 import { DEFAULT_ECONOMY_BALANCE } from '../game/balance/economy';
 import { PACKET_Y, type EconomyState, type ShopSlot, type WeaponId } from '../game/economy';
 
@@ -126,24 +127,6 @@ export function laneDpr(raw: number): number {
   return Number.isFinite(raw) && raw > 0 ? Math.min(raw, MAX_DPR) : 1;
 }
 
-/**
- * The hammer cursor's hotspot, as a share of its height from the top: the middle of the head in
- * the placeholder art, so the head lands where the click is tested.
- */
-export const HAMMER_HOTSPOT = 0.23;
-
-/** Px from the flamethrower's nozzle to the aim point, along its 45° barrel. */
-export const FLAME_NOZZLE_GAP = 18;
-
-/**
- * Muzzle tip of each tilted weapon's placeholder art, as shares of its box (see placeholder.ts).
- * The sprite is drawn rotated by WEAPON_TILT around this point.
- */
-const MUZZLE_TIP = {
-  flamethrower: { x: 0.8, y: 0.54 },
-  machineGun: { x: 0.98, y: 0.36 },
-} as const;
-
 function defaultDpr(): number {
   return typeof window === 'undefined' ? 1 : window.devicePixelRatio;
 }
@@ -156,40 +139,6 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
   }
 }
 
-/** Draws one sprite by its feet, or a flat box in the entity colour while it is not rasterized. */
-function drawSprite(
-  g: CanvasRenderingContext2D,
-  atlas: SpriteAtlas,
-  entity: SpriteEntity,
-  animation: AnimationName,
-  frame: number,
-  feet: Point,
-  height: number,
-  flash = false,
-): void {
-  const raster = atlas.frame(entity, animation, frame);
-  const once = (): void => {
-    if (raster !== null) {
-      const w = height * raster.aspect;
-      g.drawImage(raster.image, feet.x - w / 2, feet.y - height, w, height);
-      return;
-    }
-    const box = ENTITY_LOOKS[entity].box;
-    const w = (height * box.w) / box.h;
-    g.fillStyle = atlas.colour(entity);
-    g.fillRect(feet.x - w / 2, feet.y - height, w, height);
-  };
-  once();
-  if (!flash) return;
-  // Hit flash (juice Req 4.1): the same sprite again, additive, at HIT_FLASH_ALPHA.
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = HIT_FLASH_ALPHA;
-  once();
-  g.restore();
-}
-
-const HIT_FLASH_ALPHA = 0.6;
 const OSD_FALLBACK = '#e6f2e8';
 
 /** The director state, or null before the director runs or in Runs without one. */
@@ -317,7 +266,7 @@ interface Mounted {
   readonly loops: EconomyLoops;
   /** Active weapon seen in the last update, so a press knows whether to swing the hammer. */
   active: WeaponId;
-  /** Economy seen in the last update, so keys 1–3 know whether to equip or buy. */
+  /** Economy seen in the last update, so keys 1–4 know whether to equip or buy. */
   economy: EconomyState | undefined;
   layout: LaneLayout;
   laneLength: number;
@@ -347,6 +296,10 @@ interface Mounted {
   flame: FlameState;
   /** Machine-gun flash, sparks, shells and smoke (render-only, src/render/gunEffects.ts). */
   gunFx: GunFxState;
+  /** Sparks off the saw blade while it cuts (render-only, src/render/sawSparks.ts). */
+  sawSparks: SawSparkState;
+  /** Flamethrower sound state seen in the last update, to catch the flame letting go. */
+  flameSound: HeldSound;
 }
 
 /** Shop slot for a `1`–`6` key, else null. */
@@ -362,18 +315,23 @@ function inTextField(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
 
-/** Saw / flamethrower / machine gun firing as the simulation sees it (weapons.ts), for cursors and loops. */
-export function weaponFiring(e: EconomyState | undefined): {
-  readonly saw: boolean;
-  readonly flame: boolean;
-  readonly gun: boolean;
-} {
-  const down = e !== undefined && e.pointer !== null && e.pointer.down;
-  return {
-    saw: down && e.active === 'saw',
-    flame: down && e.active === 'flamethrower' && e.fuel > 0 && !e.flameLatched,
-    gun: down && e.active === 'machineGun',
-  };
+/** Moved to weaponCursor.ts so the Weapon_Overlay shares them; re-exported for existing callers. */
+export { FLAME_NOZZLE_GAP, HAMMER_HOTSPOT, weaponFiring };
+
+/** Sound state of a hold-to-fire weapon. */
+export type HeldSound = 'off' | 'idle' | 'high';
+
+/**
+ * Which loop a hold-to-fire weapon plays: `idle` while it is in hand but not firing (the saw
+ * motor at low RPM, the flamethrower leaking gas), `high` while it fires on either front, `off`
+ * with another weapon in hand, the weapon put away, or once the Run is won or lost.
+ */
+export function heldSound(state: GameState, weapon: 'saw' | 'flamethrower'): HeldSound {
+  const e = state.economy;
+  if (e === undefined || e.active !== weapon || e.holstered || state.phase === 'won' || state.phase === 'lost') return 'off';
+  // Firing on either front (popup-weapons Req 12.3).
+  const on = (f: ReturnType<typeof weaponFiring>): boolean => (weapon === 'saw' ? f.saw : f.flame);
+  return on(weaponFiring(e, 'lane')) || on(weaponFiring(e, 'ads')) ? 'high' : 'idle';
 }
 
 /** Packet opacity: 1, then a linear fade over the last second of its lifetime (Req 2.5). */
@@ -488,7 +446,7 @@ export function createLaneView(deps: LaneViewDeps = {}): SessionView {
       drawStartup(g, LANE_RECT, s.tiles, (tick - cctv.startTick) / CCTV_TUNING.startupTicks, tick);
     }
 
-    // Hammer cursor at the pointer, swinging for SWING_TICKS after each accepted swing (Req 11.8).
+    // Weapon cursor at the pointer; the hammer swings for SWING_TICKS after each accepted swing (Req 11.8).
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const pointer = s.pointer;
     const firing = weaponFiring(economy);
@@ -507,46 +465,17 @@ export function createLaneView(deps: LaneViewDeps = {}): SessionView {
     });
     drawFlame(g, s.flame, tick, halfAngle);
     drawGunFx(g, s.gunFx, tick);
-    if (pointer !== null && economy !== undefined && (economy.active === 'machineGun' || economy.active === 'flamethrower')) {
-      // Held tilted 45°, below-left of the aim point with the muzzle pointing up-right at it, so
-      // the weapon never hides the zombie it is aimed at. The gun kicks back after each bullet.
-      const entity = economy.active;
-      const gun = entity === 'machineGun';
-      const look = ENTITY_LOOKS[entity];
-      const lastShot = s.gunFx.lastShotTick;
-      // The .50 cal is drawn bigger and kicks harder.
-      const heavy = gun && economy.owned.includes('cal50');
-      const size = heavy ? gunScale(true) : 1;
-      const kick = gun && lastShot !== null && tick - lastShot < 3 ? (3 - (tick - lastShot)) * (heavy ? 2.2 : 1.2) : 0;
-      const muzzle = gun ? muzzleFor(pointer, heavy) : muzzleBehind(pointer, FLAME_NOZZLE_GAP);
-      const tip = MUZZLE_TIP[entity];
-      const animation: AnimationName = (gun ? firing.gun : firing.flame) ? 'use' : 'idle';
-      const frame = frameIndex(animationSpec(entity, animation), tick, atlas.frameCount(entity, animation));
-      g.save();
-      g.translate(muzzle.x, muzzle.y);
-      g.rotate(WEAPON_TILT);
-      const feet = { x: -look.box.w * size * (tip.x - 0.5) - kick, y: look.box.h * size * (1 - tip.y) };
-      drawSprite(g, atlas, entity, animation, frame, feet, look.box.h * size);
-      g.restore();
-      drawAimMark(g, pointer.x, pointer.y, palette);
-    } else if (pointer !== null && economy !== undefined && economy.active !== 'hammer') {
-      const entity: SpriteEntity = 'saw';
-      const using = firing.saw;
-      const animation: AnimationName = using ? 'use' : 'idle';
-      const frame = frameIndex(animationSpec(entity, animation), tick, atlas.frameCount(entity, animation));
-      const height = ENTITY_LOOKS[entity].box.h;
-      drawSprite(g, atlas, entity, animation, frame, { x: pointer.x, y: pointer.y + height / 2 }, height);
-      drawAimMark(g, pointer.x, pointer.y, palette);
-    } else if (pointer !== null) {
-      const swingAge = effects.swingTick === null ? -1 : tick - effects.swingTick;
-      const swinging = swingAge >= 0 && swingAge < SWING_TICKS;
-      const animation: AnimationName = swinging ? 'use' : 'idle';
-      const frame = frameIndex(animationSpec('hammer', animation), swinging ? swingAge : tick, atlas.frameCount('hammer', animation));
-      const height = ENTITY_LOOKS.hammer.box.h;
-      const feet = { x: pointer.x, y: pointer.y + height * (1 - HAMMER_HOTSPOT) };
-      drawSprite(g, atlas, 'hammer', animation, frame, feet, height);
-      drawAimMark(g, pointer.x, pointer.y, palette);
+    // Saw sparks leave the blade under the pointer; they are drawn over the cursor below.
+    s.sawSparks = stepSawSparks(s.sawSparks, {
+      tick,
+      firing: firing.saw,
+      blade: pointer === null ? null : sawBladeAt(pointer),
+    });
+    // The weapon in hand at the pointer; nothing while it is put away (popup-weapons Req 1.8).
+    if (pointer !== null) {
+      drawWeaponCursor(g, atlas, economy, pointer, tick, { lastShotTick: s.gunFx.lastShotTick, swingTick: effects.swingTick }, firing, palette);
     }
+    drawSawSparks(g, s.sawSparks, tick);
   };
 
   const playSounds = (s: Mounted, events: readonly GameEvent[], tick: number): void => {
@@ -636,7 +565,9 @@ export function createLaneView(deps: LaneViewDeps = {}): SessionView {
         if (m === null) return;
         m.pointer = toCanvas(e);
         const p = laneAt(e);
-        m.lanePointer = { x: p.x, y: p.y, down: m.lanePointer?.down ?? false };
+        // The held button comes from the event, so a press dragged in from the browser front
+        // keeps firing on the lane (popup-weapons Req 10.5).
+        m.lanePointer = { x: p.x, y: p.y, down: (e.buttons & 1) !== 0 };
       };
       const onPointerUp = (e: PointerEvent): void => {
         if (m === null || e.button !== 0 || m.lanePointer === null) return;
@@ -656,7 +587,7 @@ export function createLaneView(deps: LaneViewDeps = {}): SessionView {
         // `code` so Shift + 1 still reads as slot 1 ("!" on most layouts).
         const slot = slotForCode(e.code) ?? slotForKey(e.key);
         if (slot !== null) {
-          // 1–3 equip an owned weapon, else buy it; Shift buys the slot's upgrade; 4–5 buy.
+          // 1–4 equip an owned weapon, else buy it; Shift buys the slot's upgrade; 5–6 buy.
           ctx.send(commandForSlot(slot, m.economy, e.shiftKey));
           return;
         }
@@ -729,6 +660,8 @@ export function createLaneView(deps: LaneViewDeps = {}): SessionView {
         combo: null,
         flame: EMPTY_FLAME,
         gunFx: EMPTY_GUN_FX,
+        sawSparks: EMPTY_SAW_SPARKS,
+        flameSound: 'off',
       };
     },
 
@@ -742,6 +675,8 @@ export function createLaneView(deps: LaneViewDeps = {}): SessionView {
       }
       s.active = state.economy?.active ?? 'hammer';
       s.economy = state.economy;
+      // The normal mouse pointer while the weapon is put away (popup-weapons Req 1.8).
+      s.el.classList.toggle('is-holstered', state.economy?.holstered === true);
       // At most one lanePointer per frame, only on change (Req 2.4). Without economy systems in
       // the Run nothing reads it, so nothing is sent.
       const lp = s.lanePointer;
@@ -750,11 +685,24 @@ export function createLaneView(deps: LaneViewDeps = {}): SessionView {
         s.ctx.send({ type: 'lanePointer', x: lp.x, y: lp.y, down: lp.down });
         s.lastSent = { ...lp };
       }
-      const firing = weaponFiring(state.economy);
-      s.loops.update({ sawWhine: firing.saw, flameRoar: firing.flame }); // Req 12.2
+      const saw = heldSound(state, 'saw');
+      const flame = heldSound(state, 'flamethrower');
+      s.loops.update({
+        sawIdle: saw === 'idle',
+        sawWhine: saw === 'high',
+        flameIdle: flame === 'idle',
+        flameRoar: flame === 'high',
+      }); // Req 12.2
+      // The flame let go (released, or out of fuel) with the flamethrower still in hand: blow off.
+      if (s.flameSound === 'high' && flame === 'idle') {
+        const sec = ECONOMY_SOUND_SEC.flameBlowoff;
+        s.voices.push({ voice: s.ctx.audio.play(ECONOMY_SOUNDS.flameBlowoff, sec), untilTick: state.tick + Math.ceil(sec * TICK_RATE) + 1 });
+      }
+      s.flameSound = flame;
       s.gunFx = stepGunFx(s.gunFx, {
         tick: state.tick,
-        shots: events.flatMap((ev) => (ev.type === 'gunFired' ? [ev.hit !== null] : [])),
+        // Bullets over the browser front are the Weapon_Overlay's to draw (popup-weapons Req 10.2).
+        shots: events.flatMap((ev) => (ev.type === 'gunFired' && ev.front === undefined ? [ev.hit !== null] : [])),
         aim: s.pointer,
         heavy: state.economy?.owned.includes('cal50') ?? false,
       });

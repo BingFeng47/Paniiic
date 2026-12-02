@@ -14,6 +14,7 @@ import { createBrowserView } from '../render/browser/browserView';
 import { createFlashBudget, type FlashBudget } from '../render/flashBudget';
 import { createJuiceView } from '../render/juice/juiceView';
 import { createLaneView } from '../render/laneView';
+import { createWeaponOverlay } from '../render/weaponOverlay';
 import { createHintView } from '../ui/hints/hintView';
 import type { SessionRegistry } from './session';
 
@@ -33,6 +34,8 @@ export const SESSION_REGISTRY: SessionRegistry = {
     () => createBrowserView(),
     () => createHintView(),
     () => createJuiceView({ flashBudget: sessionFlashBudget ?? createFlashBudget() }),
+    // popup-weapons Req 10.1: last, so its canvas sits above the Ad_Layer and the hint balloons.
+    () => createWeaponOverlay(),
   ],
   // Milestones 5 and 6 (Director, Weapon_System, Wallet_System) and ad-pressure Req 1.2: the
   // Game_Systems come from the shared list the zombie-sim bots also run.

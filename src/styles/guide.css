@@ -1,0 +1,751 @@
+/*
+ * guide.css: the Survival_Guide overlay, the one-screen tutorial on the desktop after the boot.
+ * Window chrome and .btn come from desktop.css; the jack-o'-lantern parts (.result-pumpkin
+ * .pumpkin-*) from result.css. Colours come only from theme.css custom properties.
+ *
+ * DOM contract (src/ui/survivalGuide.ts, art in src/ui/survivalGuideArt.ts):
+ *
+ *   div.survival-guide                     role=dialog; covers the whole Screen, Taskbar included
+ *     svg.guide-bats                       bats over the dimmed desktop
+ *     div.guide-stage                      800 px wide, centred; anchors the zombie
+ *       svg.guide-zombie                   behind the window, peeking past its right edge
+ *       div.window.is-active.guide-window
+ *         div.title-bar > svg.result-pumpkin + span.title-bar-text#survival-guide-title
+ *         div.window-body
+ *           header.guide-banner > svg.guide-banner-art + h1.guide-wordmark[data-text]
+ *                                 + div.guide-banner-titles > p.guide-subtitle + p.guide-tagline
+ *           section.guide-section.guide-mission
+ *             svg.guide-graveyard, h2.guide-heading, p.guide-lettering, p.guide-text, svg.guide-diagram
+ *           section.guide-section.guide-weapons
+ *             h2.guide-heading, p.guide-text (span.guide-keys)
+ *             ul.guide-cards > li.guide-card[data-weapon] × 4
+ *               kbd.guide-key + span.guide-card-art > svg.guide-weapon-icon[data-weapon]
+ *               + span.guide-card-name + span.guide-card-line
+ *             p.guide-note > svg.guide-kb-icon + text
+ *           section.guide-section.guide-tricky
+ *             div.guide-tricky-text > h2.guide-heading + p.guide-lead + p.guide-text + p.guide-note
+ *             ol.guide-steps > li.guide-step (span.guide-step-art + span.guide-step-caption)
+ *                              and li.guide-step-sep (arrow or "or") between them
+ *           footer.guide-footer > svg.result-pumpkin + div.guide-footer-text
+ *                                 (p.guide-lettering + p.guide-flavour)
+ *                                 + svg.guide-go + button.btn.btn-default.guide-roll > u + text
+ *       svg.guide-hands                    over the window frame
+ *
+ *   h2.guide-heading > span.guide-badge (a small pumpkin with the section number) + text
+ */
+
+/* ---- Overlay ----------------------------------------------------------------------------------- */
+/* Same layer as the Result_Screen: above the Start_Menu (z-index 5), below the Power_Confirm. */
+.survival-guide {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-guide-backdrop);
+  font-family: var(--font-ui);
+  font-size: var(--font-ui-size);
+  color: var(--c-text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where(.survival-guide) :where(button) {
+  font: inherit;
+  color: inherit;
+}
+.guide-bats {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.guide-stage {
+  position: relative;
+  width: 800px;
+}
+
+/* ---- Zombie peeking past the window ------------------------------------------------------------ */
+/* The face sits behind the window and the hands on top of its frame; x = 800 px is the edge. */
+.guide-zombie {
+  position: absolute;
+  z-index: 1;
+  left: 758px;
+  top: 234px;
+  width: 124px;
+  height: 140px;
+  pointer-events: none;
+}
+.guide-hands {
+  position: absolute;
+  z-index: 3;
+  left: 784px;
+  top: 212px;
+  width: 46px;
+  height: 206px;
+  pointer-events: none;
+}
+
+/* ---- Window: the win window's Halloween night -------------------------------------------------- */
+/* Two classes, so this wins over .window's absolute placement whatever the import order. */
+.window.guide-window {
+  position: relative;
+  z-index: 2;
+  width: 800px;
+}
+.survival-guide .window.is-active .title-bar {
+  background: linear-gradient(90deg, var(--c-result-title-from), var(--c-result-title-to));
+}
+.guide-window .title-bar .result-pumpkin {
+  flex: none;
+  width: 19px;
+  height: 15px;
+}
+.guide-window .window-body {
+  gap: 8px;
+  padding: 2px 2px 8px;
+  overflow: visible;
+  background: linear-gradient(to bottom, var(--c-result-night-top), var(--c-result-night-bottom));
+  box-shadow: var(--bevel-field);
+  color: var(--c-result-night-text);
+}
+
+/* ---- Banner ------------------------------------------------------------------------------------ */
+/* Its own stacking layer, so the spider hanging from the web stays above the mission panel. */
+.guide-banner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  height: 66px;
+  padding: 0 0 8px 32px;
+  border-bottom: 1px solid var(--c-result-night-edge);
+}
+.guide-banner-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* The title screen's wordmark in small: green phosphor with a red ghost copy behind it. */
+.guide-wordmark {
+  position: relative;
+  isolation: isolate;
+  margin: 0 26px 0 0;
+  font-family: var(--font-bios);
+  font-size: 54px;
+  font-weight: normal;
+  line-height: 0.8;
+  letter-spacing: 4px;
+  color: var(--c-titlescreen-wordmark);
+  text-shadow:
+    0 0 8px var(--c-titlescreen-wordmark-glow),
+    0 0 22px var(--c-titlescreen-wordmark-glow);
+}
+.guide-wordmark::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--c-titlescreen-wordmark-ghost);
+  text-shadow: none;
+  transform: translate(2px, 0);
+}
+.guide-banner-titles {
+  position: relative;
+  padding-left: 18px;
+  border-left: 1px solid var(--c-result-night-edge);
+}
+.guide-subtitle {
+  margin: 0;
+  font-family: var(--font-bios);
+  font-size: 28px;
+  line-height: 0.9;
+  letter-spacing: 2px;
+  color: var(--c-titlescreen-subtitle);
+}
+.guide-tagline {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--c-result-night-muted);
+}
+
+/* ---- Sections ---------------------------------------------------------------------------------- */
+.guide-section {
+  position: relative;
+  margin: 0 8px;
+  padding: 12px 15px;
+  border: 1px solid var(--c-result-night-edge);
+  border-radius: 4px;
+  background: var(--c-result-night-card);
+}
+.guide-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 20px;
+  color: var(--c-result-night-text);
+}
+/* A small pumpkin: three ribs and a stem, with the section number carved in. */
+.guide-badge {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 20px;
+  margin-top: 3px;
+  border: 1px solid var(--c-pumpkin-edge);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 34% 52% at 50% 50%, var(--c-pumpkin-centre) 0 92%, var(--c-transparent) 100%),
+    radial-gradient(ellipse 62% 56% at 50% 50%, var(--c-pumpkin-mid) 0 92%, var(--c-transparent) 100%),
+    var(--c-pumpkin-outer);
+  color: var(--c-lettering-ink);
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+}
+.guide-badge::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: -5px;
+  width: 3px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--c-pumpkin-stem);
+  transform: rotate(18deg);
+}
+/* The win banner's caps: orange, a two-step extrusion and an ink outline. */
+.guide-lettering {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-lettering-caps);
+  font-size: 34px;
+  font-weight: bold;
+  line-height: 1.15;
+  letter-spacing: 1px;
+  color: var(--c-lettering-orange);
+  text-shadow:
+    1px 1px 0 var(--c-lettering-orange-deep),
+    2px 2px 0 var(--c-lettering-orange-deep),
+    3px 3px 0 var(--c-lettering-ink),
+    -1px -1px 0 var(--c-lettering-ink),
+    1px -1px 0 var(--c-lettering-ink),
+    -1px 1px 0 var(--c-lettering-ink);
+}
+.guide-text {
+  position: relative;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.guide-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--c-result-night-muted);
+}
+.guide-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 26px;
+  padding: 0 6px 4px;
+  border-radius: 3px;
+  background: var(--c-guide-key);
+  box-shadow:
+    inset 0 0 0 1px var(--c-bezel),
+    inset 0 -4px 0 var(--c-bezel-dark),
+    0 1px 0 var(--c-lettering-ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--c-text);
+}
+.guide-key.is-wide {
+  min-width: 62px;
+  height: 44px;
+  font-size: 16px;
+}
+
+/* ---- 1. Mission -------------------------------------------------------------------------------- */
+.guide-mission {
+  box-sizing: border-box;
+  height: 166px;
+}
+.guide-mission .guide-lettering {
+  margin-top: 10px;
+}
+.guide-mission .guide-text {
+  margin-top: 6px;
+  font-size: 15px;
+}
+.guide-graveyard {
+  position: absolute;
+  left: 1px;
+  bottom: 1px;
+  width: 472px;
+  height: 56px;
+  pointer-events: none;
+}
+.guide-diagram {
+  position: absolute;
+  right: 26px;
+  top: 4px;
+  width: 248px;
+  height: 156px;
+}
+
+/* ---- 2. Weapons -------------------------------------------------------------------------------- */
+.guide-weapons .guide-text {
+  margin: 8px 0 10px;
+}
+.guide-keys {
+  font-weight: bold;
+  color: var(--c-result-value);
+}
+.guide-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Fixed rows, so every name and line sits at the same height whatever the icon's size. */
+.guide-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: 64px 24px 18px;
+  align-items: center;
+  justify-items: center;
+  box-sizing: border-box;
+  height: 110px;
+  padding-top: 2px;
+  border: 1px solid var(--c-result-night-edge);
+  border-radius: 3px;
+  background:
+    radial-gradient(ellipse 62% 62% at 50% 38%, var(--c-result-candle), var(--c-transparent)),
+    var(--c-guide-card);
+}
+.guide-card .guide-key {
+  position: absolute;
+  left: 7px;
+  top: 7px;
+}
+.guide-card-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+}
+/* A light outline, so the dark gun parts read on the night card. */
+.guide-weapon-icon {
+  display: block;
+  overflow: visible;
+  filter:
+    drop-shadow(1.2px 0 0 var(--c-guide-icon-outline))
+    drop-shadow(-1.2px 0 0 var(--c-guide-icon-outline))
+    drop-shadow(0 1.2px 0 var(--c-guide-icon-outline))
+    drop-shadow(0 -1.2px 0 var(--c-guide-icon-outline));
+}
+.guide-weapon-icon[data-weapon='hammer'] {
+  width: 64px;
+  height: 64px;
+}
+.guide-weapon-icon[data-weapon='saw'] {
+  width: 74px;
+  height: 58px;
+}
+.guide-weapon-icon[data-weapon='flamethrower'] {
+  width: 97px;
+  height: 40px;
+}
+.guide-weapon-icon[data-weapon='machineGun'] {
+  width: 99px;
+  height: 34px;
+}
+.guide-card-name {
+  font-family: var(--font-bios);
+  font-size: 28px;
+  line-height: 22px;
+  letter-spacing: 2px;
+  color: var(--c-result-value);
+  text-shadow: 0 0 6px var(--c-guide-name-glow);
+}
+.guide-card-line {
+  font-size: 13px;
+  color: var(--c-result-night-text);
+}
+.guide-kb-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- 3. Tricky pop-ups ------------------------------------------------------------------------- */
+.guide-tricky {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.guide-tricky-text {
+  max-width: 360px;
+}
+.guide-lead {
+  margin: 10px 0 4px;
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--c-result-value);
+}
+.guide-steps {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 10px 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.guide-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 60px;
+}
+.guide-step-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+}
+.guide-step-caption {
+  font-size: 12px;
+  color: var(--c-result-night-muted);
+  white-space: nowrap;
+}
+.guide-step-sep {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--c-result-night-muted);
+}
+.guide-step-arrow {
+  width: 27px;
+  height: 18px;
+}
+.guide-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--c-result-night-edge);
+  border-radius: 3px;
+  background:
+    radial-gradient(ellipse 62% 62% at 50% 38%, var(--c-result-candle), var(--c-transparent)),
+    var(--c-guide-card);
+}
+.guide-tile .guide-weapon-icon[data-weapon='hammer'] {
+  width: 50px;
+  height: 50px;
+}
+.guide-tile.is-page {
+  z-index: 1;
+  border: 0;
+  border-radius: 0;
+  background: var(--c-field);
+  box-shadow: var(--bevel-field);
+}
+.guide-pointer {
+  width: 56px;
+  height: 56px;
+}
+.guide-mouse {
+  width: 45px;
+  height: 60px;
+  overflow: visible;
+}
+/* The small ghost hides behind the pointer tile, peeking over its top-right corner. */
+.guide-peek {
+  position: relative;
+  display: block;
+}
+.guide-ghost-peek {
+  position: absolute;
+  left: 34px;
+  top: -26px;
+  width: 37px;
+  height: 42px;
+  overflow: visible;
+  transform: rotate(12deg);
+}
+
+/* ---- Footer: good luck and the one button ------------------------------------------------------ */
+.guide-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 66px;
+  margin: 0 8px;
+  padding: 0 2px 0 4px;
+}
+.guide-footer .result-pumpkin {
+  flex: none;
+  width: 88px;
+  height: 66px;
+  filter: drop-shadow(0 0 10px var(--c-pumpkin-halo));
+  animation: guide-bob 3.2s ease-in-out infinite;
+}
+.guide-footer-text {
+  display: flex;
+  flex-direction: column;
+}
+.guide-footer .guide-lettering {
+  font-size: 32px;
+  line-height: 1.1;
+}
+.guide-flavour {
+  margin: 0 0 0 4px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--c-result-night-muted);
+}
+/* The arrow nudges toward the button. */
+.guide-go {
+  flex: none;
+  width: 84px;
+  height: 52px;
+  margin-left: auto;
+  overflow: visible;
+  animation: guide-nudge 0.9s ease-in-out infinite;
+}
+/* "Let's roll": a lime default button with a soft glow, the only thing on the screen to press. */
+.btn.guide-roll {
+  flex: none;
+  min-width: 162px;
+  height: 42px;
+  padding: 0 18px;
+  background: var(--c-shop-item);
+  color: var(--c-guide-roll-text);
+  font-size: 17px;
+  font-weight: bold;
+  box-shadow:
+    inset 0 0 0 1px var(--c-bevel-darkest),
+    inset -2px -2px 0 var(--c-bevel-darkest),
+    inset 2px 2px 0 var(--c-guide-roll-light),
+    inset -3px -3px 0 var(--c-guide-roll-dark),
+    inset 3px 3px 0 var(--c-guide-roll-mid),
+    0 0 16px 2px var(--c-guide-roll-glow);
+}
+.survival-guide .btn.guide-roll:active:not(:disabled) {
+  padding: 1px 17px 0 19px;
+  box-shadow:
+    inset 0 0 0 1px var(--c-bevel-darkest),
+    inset 0 0 0 2px var(--c-guide-roll-dark),
+    0 0 16px 2px var(--c-guide-roll-glow);
+}
+/* The focused default button always shows its dotted focus ring, as on Phantom 98. */
+.survival-guide .btn.guide-roll:focus {
+  outline: 1px dotted var(--c-guide-roll-text);
+  outline-offset: -7px;
+}
+
+@keyframes guide-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+@keyframes guide-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(10px);
+  }
+}
+
+/* ---- SVG paint ----------------------------------------------------------------------------------- */
+/* Parts filled with a gradient carry it as an attribute, so these rules never set their fill. */
+
+/* Ghost */
+.guide-ghost-light { stop-color: var(--c-ghost-light); }
+.guide-ghost-dark { stop-color: var(--c-ghost-dark); }
+.guide-ghost-glow { fill: var(--c-ghost-glow); }
+.guide-ghost-eye { fill: var(--c-ghost-eye); }
+.guide-ghost-mouth { opacity: 0.85; }
+
+/* Sky, bats, web and spider */
+.guide-star { fill: var(--c-result-star); }
+.guide-moon-glow-core { stop-color: var(--c-lane-moon); stop-opacity: 0.35; }
+.guide-moon-glow-edge { stop-color: var(--c-lane-moon); stop-opacity: 0; }
+.guide-moon { fill: var(--c-lane-moon); opacity: 0.9; }
+.guide-moon-crater { fill: var(--c-guide-moon-crater); }
+.guide-bat { fill: var(--c-result-night-bottom); stroke: var(--c-result-night-edge); stroke-width: 0.7; }
+.guide-bat-ears { fill: var(--c-result-night-bottom); }
+.guide-web { fill: none; stroke: var(--c-guide-web); stroke-width: 0.8; }
+.guide-spider-legs { fill: none; stroke: var(--c-result-night-bottom); stroke-width: 1.4; stroke-linecap: round; }
+.guide-spider-body { fill: var(--c-result-night-bottom); stroke: var(--c-result-night-edge); stroke-width: 0.7; }
+.guide-spider-eye { fill: var(--c-guide-spider-eye); }
+
+/* Graveyard */
+.guide-grave-fog { fill: var(--c-guide-grave-fog); }
+.guide-grave { fill: var(--c-guide-grave); }
+.guide-grave-text { fill: var(--c-guide-grave-text); font-family: var(--font-ui); font-size: 9px; font-weight: bold; }
+.guide-grave-tree { fill: none; stroke: var(--c-guide-grave); stroke-width: 3; stroke-linecap: round; }
+
+/* Mission diagram: monitor, browser front */
+.guide-dg-bezel { fill: var(--c-bezel-light); stroke: var(--c-bezel-dark); }
+.guide-dg-glass { fill: var(--c-glass-edge); }
+.guide-dg-highlight { fill: none; stroke: var(--c-cctv-motion); stroke-width: 2; stroke-dasharray: 6 3; }
+.guide-dg-chrome { fill: var(--c-chrome); }
+.guide-dg-titlebar-from { stop-color: var(--c-result-title-from); }
+.guide-dg-titlebar-to { stop-color: var(--c-result-title-to); }
+.guide-dg-field { fill: var(--c-field); }
+.guide-dg-framed { stroke: var(--c-bevel-dark); stroke-width: 0.8; }
+.guide-dg-ink { fill: var(--c-icon-dark); }
+.guide-dg-line { fill: var(--c-guide-page-line); }
+.guide-dg-bar { fill: var(--c-guide-page-bar); }
+.guide-dg-fake { fill: var(--c-guide-fake-button); stroke: var(--c-guide-fake-button-edge); }
+.guide-dg-fake-text { fill: var(--c-white); font-family: var(--font-ui); font-size: 7px; font-weight: bold; }
+.guide-dg-ad-frame { stroke: var(--c-bevel-darkest); stroke-width: 0.8; }
+.guide-dg-close { fill: none; stroke: var(--c-black); stroke-width: 0.8; }
+.guide-dg-ad { fill: var(--c-guide-ad); }
+.guide-dg-ad-headline { fill: var(--c-guide-ad-text); font-family: var(--font-ui); font-size: 8px; font-weight: bold; }
+.guide-dg-ad-small { fill: var(--c-text); font-family: var(--font-ui); font-size: 6px; }
+
+/* Mission diagram: CCTV front */
+.guide-dg-dock-edge { fill: var(--c-lane-dock-edge); }
+.guide-dg-cctv-top { stop-color: var(--c-guide-cctv-top); }
+.guide-dg-cctv-bottom { stop-color: var(--c-lane-dock-bg); }
+.guide-dg-ground { fill: var(--c-lane-ground); }
+.guide-dg-ground-edge { fill: var(--c-lane-ground-edge); }
+.guide-dg-cable { fill: none; stroke: var(--c-lane-cable-shine); stroke-width: 2; }
+.guide-dg-scanline { fill: var(--c-black); opacity: 0.18; }
+.guide-dg-zombie-far { opacity: 0.85; }
+.guide-dg-osd { fill: var(--c-cctv-osd); font-family: var(--font-bios); font-size: 10px; }
+.guide-dg-rec { fill: var(--c-cctv-rec); }
+.guide-dg-ring { fill: none; stroke: var(--c-cctv-motion); stroke-width: 1.6; stroke-dasharray: 4 2.5; }
+.guide-dg-modem-label {
+  fill: var(--c-cctv-motion);
+  stroke: var(--c-cctv-osd-outline);
+  stroke-width: 2.5;
+  paint-order: stroke;
+  font-family: var(--font-bios);
+  font-size: 11px;
+}
+.guide-dg-arrow { fill: none; stroke: var(--c-cctv-motion); stroke-width: 1.4; stroke-linecap: round; opacity: 0.9; }
+.guide-motion { fill: none; stroke: var(--c-cctv-motion); stroke-width: 1.2; }
+.guide-modem-case { fill: var(--c-icon-case); }
+.guide-modem-shade { fill: var(--c-icon-case-shade); }
+.guide-modem-top { fill: var(--c-bezel-highlight); }
+.guide-lamp-on { fill: var(--c-lamp-on); }
+.guide-lamp-off { fill: var(--c-lamp-off); }
+.guide-manhole-hole { fill: var(--c-lane-manhole-hole); }
+.guide-manhole-lid { fill: var(--c-icon-dark); }
+.guide-manhole-ring { fill: var(--c-icon-ink); }
+
+/* Zombie face and hands */
+.guide-zombie-spike-light { stop-color: var(--c-guide-zombie-spike-light); }
+.guide-zombie-spike-dark { stop-color: var(--c-guide-zombie-spike-dark); }
+.guide-zombie-hood-light { stop-color: var(--c-guide-zombie-hood-light); }
+.guide-zombie-hood { stop-color: var(--c-guide-zombie-hood); }
+.guide-zombie-hood-dark { stop-color: var(--c-guide-zombie-hood-dark); }
+.guide-zombie-skin-light { stop-color: var(--c-guide-zombie-skin-light); }
+.guide-zombie-skin { stop-color: var(--c-guide-zombie-skin); }
+.guide-zombie-skin-dark { stop-color: var(--c-guide-zombie-skin-dark); }
+.guide-zombie-eye-white { stop-color: var(--c-white); }
+.guide-zombie-eye { stop-color: var(--c-guide-zombie-eye); }
+.guide-zombie-eye-shade { stop-color: var(--c-guide-zombie-eye-shade); }
+.guide-zombie-hood-inside { fill: var(--c-guide-zombie-hood-inside); }
+.guide-zombie-jaw { fill: none; stroke: var(--c-guide-zombie-skin-dark); stroke-width: 1.6; opacity: 0.8; }
+.guide-zombie-stitches { fill: none; stroke: var(--c-guide-zombie-stitch); stroke-width: 1.3; }
+.guide-zombie-brow { fill: none; stroke: var(--c-guide-zombie-brow); stroke-width: 4; stroke-linecap: round; }
+.guide-zombie-eyeball { stroke: var(--c-guide-zombie-skin-dark); }
+.guide-zombie-veins { fill: none; stroke: var(--c-guide-zombie-vein); stroke-width: 0.8; }
+.guide-zombie-pupil { fill: var(--c-guide-zombie-pupil); }
+.guide-zombie-glint { fill: var(--c-white); }
+.guide-zombie-nose { fill: none; stroke: var(--c-guide-zombie-line); stroke-width: 1.6; stroke-linecap: round; }
+.guide-zombie-mouth { fill: var(--c-guide-zombie-mouth); }
+.guide-zombie-tongue { fill: none; stroke: var(--c-guide-zombie-tongue); stroke-width: 1.2; }
+.guide-zombie-tooth { fill: var(--c-guide-zombie-tooth); }
+.guide-zombie-palm { stroke: var(--c-guide-zombie-line); }
+.guide-zombie-finger { fill: var(--c-guide-zombie-finger); stroke: var(--c-guide-zombie-line); }
+.guide-zombie-nail { fill: var(--c-guide-zombie-nail); }
+
+/* Weapon icons */
+.guide-metal { fill: var(--c-guide-metal); }
+.guide-hammer-handle { fill: var(--c-guide-hammer-handle); }
+.guide-hammer-grip { fill: var(--c-guide-hammer-grip); }
+.guide-saw-blade { fill: var(--c-guide-saw-blade); }
+.guide-saw-body { fill: var(--c-guide-saw-body); }
+.guide-saw-dark { fill: var(--c-guide-saw-dark); }
+.guide-flame { fill: var(--c-cauldron-flame); }
+.guide-flame-core { fill: var(--c-cauldron-flame-core); }
+.guide-flamer-tank { fill: var(--c-guide-flamer-tank); }
+.guide-flamer-dark { fill: var(--c-guide-flamer-dark); }
+.guide-flamer-pilot { fill: var(--c-guide-flamer-pilot); }
+.guide-gun-body { fill: var(--c-guide-gun-body); }
+.guide-gun-dark { fill: var(--c-guide-gun-dark); }
+.guide-muzzle { fill: var(--c-pumpkin-lit); }
+
+/* KB packet, mouse, arrows and the pointer tile */
+.guide-kb { fill: var(--c-guide-kb); stroke: var(--c-guide-kb-dark); }
+.guide-kb-light { fill: var(--c-guide-kb-light); }
+.guide-kb-dark { fill: var(--c-guide-kb-dark); }
+.guide-mouse-cord { fill: none; stroke: var(--c-result-night-muted); stroke-width: 1.5; }
+.guide-mouse-body { fill: var(--c-guide-key); stroke: var(--c-icon-dark); stroke-width: 1.5; }
+.guide-mouse-lit { fill: var(--c-lettering-orange); }
+.guide-mouse-split { fill: none; stroke: var(--c-icon-dark); stroke-width: 1.2; }
+.guide-mouse-rays { fill: none; stroke: var(--c-lettering-orange); stroke-width: 1.8; stroke-linecap: round; }
+.guide-step-arrow-line {
+  fill: none;
+  stroke: var(--c-lettering-orange);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.guide-close-face { fill: var(--c-chrome); }
+.guide-bevel-light { fill: none; stroke: var(--c-bevel-light); }
+.guide-bevel-lightest { fill: none; stroke: var(--c-bevel-lightest); }
+.guide-bevel-dark { fill: none; stroke: var(--c-bevel-dark); }
+.guide-bevel-darkest { fill: none; stroke: var(--c-bevel-darkest); }
+.guide-close-x { fill: none; stroke: var(--c-black); stroke-width: 1.8; }
+.guide-pointer-arrow { fill: var(--c-white); stroke: var(--c-black); stroke-width: 1; stroke-linejoin: round; }
+.guide-go-ink { fill: var(--c-lettering-ink); }
+.guide-go-deep { fill: var(--c-lettering-orange-deep); }
+.guide-go-face { fill: var(--c-lettering-orange); stroke: var(--c-lettering-ink); stroke-width: 2; stroke-linejoin: round; }
+.guide-go-shine { fill: none; stroke: var(--c-result-won-fill-shine); stroke-width: 2.5; stroke-linecap: round; opacity: 0.8; }
+
+/* ---- Reduced motion: a still pumpkin and a still arrow ------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .guide-footer .result-pumpkin,
+  .guide-go {
+    animation: none;
+  }
+}

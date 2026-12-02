@@ -13,7 +13,7 @@ import { createRun } from '../../../src/game/state';
 import { step } from '../../../src/game/step';
 import { createGameSystems, type GameSystemOverrides } from '../../../src/game/systems';
 import { TICK_RATE, type GameEvent, type GameState, type InputCommand } from '../../../src/game/types';
-import { killerBot, type Bot } from '../../helpers/bots';
+import { killerBot, pointerClick, type Bot } from '../../helpers/bots';
 
 /** A modem that can't die, so a Run lives long enough to reach every Boss_Trigger. */
 const UNKILLABLE: Partial<CoreBalance> = { maxIntegrity: 1_000_000 };
@@ -44,7 +44,7 @@ function closerBot(downloadAtSecond = 21): Bot {
       if (ad.pattern === 'countdown' && s.tick + 1 < countdownReadyTick(ad, ads.balance)) continue;
       const control = ad.pattern === 'confirm' && ad.stage === 'main' ? 'close' : rowFor(ad).correct;
       if (control === null) continue;
-      cmds.push({ type: 'adClick', adId: ad.id, control });
+      cmds.push(...pointerClick(s, { type: 'adClick', adId: ad.id, control })); // popup-weapons Req 2.1
       break;
     }
     return cmds;

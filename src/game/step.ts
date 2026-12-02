@@ -96,6 +96,9 @@ export function step(
       case 'buy':
       case 'switchWeapon':
       case 'equipWeapon':
+      case 'holster':
+      case 'adPointer':
+      case 'adHammer':
         // Economy input: weaponSystem and walletSystem read it through ctx.inputs.
         break;
       default: {

@@ -1,4 +1,4 @@
-// Machine gun: shop slot 6, fire rate, bullet damage, boss bonus, the .50 cal upgrade and determinism.
+// Machine gun: shop slot 4, fire rate, bullet damage, boss bonus, the .50 cal upgrade and determinism.
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ECONOMY_BALANCE, EconomyBalanceError, resolveEconomyBalance } from '../../../src/game/balance/economy';
@@ -52,18 +52,18 @@ const holdOnFirst = (s: GameState): readonly InputCommand[] => {
 };
 
 describe('machine gun shop', () => {
-  it('sits in slot 6 at the flamethrower price, then sells the .50 cal upgrade, then nothing', () => {
+  it('sits in slot 4 at the flamethrower price, then sells the .50 cal upgrade, then nothing', () => {
     expect(B.prices.machineGun).toBe(B.prices.flamethrower);
-    expect(nextItem(6, econ())).toBe('machineGun');
-    expect(nextItem(6, econ({ owned: ['machineGun'] }))).toBe('cal50');
-    expect(nextItem(6, econ({ owned: ['machineGun', 'cal50'] }))).toBeNull();
+    expect(nextItem(4, econ())).toBe('machineGun');
+    expect(nextItem(4, econ({ owned: ['machineGun'] }))).toBe('cal50');
+    expect(nextItem(4, econ({ owned: ['machineGun', 'cal50'] }))).toBeNull();
   });
 
-  it('buying it takes 150 KB and puts it in the hand', () => {
-    const r = buy(econ({ wallet: 150 }), 6, 1);
-    expect(r.economy).toMatchObject({ wallet: 0, spent: 150, active: 'machineGun', owned: ['machineGun'] });
+  it('buying it takes 50 KB and puts it in the hand', () => {
+    const r = buy(econ({ wallet: 50 }), 4, 1);
+    expect(r.economy).toMatchObject({ wallet: 0, spent: 50, active: 'machineGun', owned: ['machineGun'] });
     expect(r.events).toContainEqual({ type: 'weaponSwitched', weapon: 'machineGun' });
-    expect(buy(econ({ wallet: 149 }), 6, 1).events).toEqual([{ type: 'buyRejected', slot: 6, reason: 'tooExpensive' }]);
+    expect(buy(econ({ wallet: 49 }), 4, 1).events).toEqual([{ type: 'buyRejected', slot: 4, reason: 'tooExpensive' }]);
   });
 
   it('joins the weapon cycle after the flamethrower and can be equipped directly', () => {

@@ -15,7 +15,7 @@ const EXPECTED_DEFAULTS: LaneBalance = {
   hitPadding: 6,
   enemies: {
     // Default, fast, tank and ranged HP and the hammer tuned in docs/balance/2026-11-25-weapon-roles.md.
-    default: { hp: 5, speed: 40, damage: 4, dropKb: 3, width: 44, height: 72 },
+    default: { hp: 5, speed: 40, damage: 4, dropKb: 5, width: 44, height: 72 },
     fast: { hp: 3, speed: 110, damage: 3, dropKb: 4, width: 34, height: 48 },
     tank: { hp: 6, speed: 24, damage: 10, dropKb: 12, width: 72, height: 96 },
     ranged: { hp: 4, speed: 40, damage: 0, dropKb: 8, width: 48, height: 76 },
@@ -81,7 +81,7 @@ describe('DEFAULT_LANE_BALANCE', () => {
       [4, 3, 10, 20, 0, 5],
     );
     expect([base.dropKb, fast.dropKb, tank.dropKb, ranged.dropKb, boss.dropKb, glob.dropKb]).toEqual(
-      [3, 4, 12, 8, 30, 0],
+      [5, 4, 12, 8, 30, 0],
     );
   });
 

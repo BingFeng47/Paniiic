@@ -94,7 +94,7 @@ export const DEFAULT_LANE_BALANCE: LaneBalance = deepFreeze({
   laneLength: 800,
   hitPadding: 6,
   enemies: {
-    default: { hp: 5, speed: 40, damage: 4, dropKb: 3, width: 44, height: 72 }, // 20 s
+    default: { hp: 5, speed: 40, damage: 4, dropKb: 5, width: 44, height: 72 }, // 20 s
     fast: { hp: 3, speed: 110, damage: 3, dropKb: 4, width: 34, height: 48 }, // 7.3 s
     tank: { hp: 6, speed: 24, damage: 10, dropKb: 12, width: 72, height: 96 }, // 33 s
     ranged: { hp: 4, speed: 40, damage: 0, dropKb: 8, width: 48, height: 76 }, // stops at 400

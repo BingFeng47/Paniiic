@@ -18,47 +18,47 @@ describe('item cooldowns', () => {
   });
 
   it('a blocker bought at tick T can be bought again at T + 20 s, not before', () => {
-    const first = buy(rich(), 4, 100).economy;
+    const first = buy(rich(), 5, 100).economy;
     expect(first.blockerReadyTick).toBe(100 + BLOCKER_CD);
-    expect(slotStatus(4, first, 100 + BLOCKER_CD - 1)).toBe('cooldown');
-    const early = buy(first, 4, 100 + BLOCKER_CD - 1);
+    expect(slotStatus(5, first, 100 + BLOCKER_CD - 1)).toBe('cooldown');
+    const early = buy(first, 5, 100 + BLOCKER_CD - 1);
     expect(early.economy).toBe(first);
-    expect(early.events).toEqual([{ type: 'buyRejected', slot: 4, reason: 'cooldown' }]);
-    expect(slotStatus(4, first, 100 + BLOCKER_CD)).toBe('affordable');
-    const again = buy(first, 4, 100 + BLOCKER_CD);
+    expect(early.events).toEqual([{ type: 'buyRejected', slot: 5, reason: 'cooldown' }]);
+    expect(slotStatus(5, first, 100 + BLOCKER_CD)).toBe('affordable');
+    const again = buy(first, 5, 100 + BLOCKER_CD);
     expect(again.events.map((e) => e.type)).toEqual(['kbChanged', 'itemBought', 'blockerStarted']);
   });
 
   it('a surge protector starts its cooldown when bought, even after it is used up', () => {
-    const bought = buy(rich(), 5, 50).economy;
+    const bought = buy(rich(), 6, 50).economy;
     expect(bought.surgeReadyTick).toBe(50 + SURGE_CD);
     // Used up (no longer held) but still cooling down.
     const used: EconomyState = { ...bought, surgeHeld: false };
-    expect(slotStatus(5, used, 50 + SURGE_CD - 1)).toBe('cooldown');
-    expect(buy(used, 5, 50 + SURGE_CD - 1).events).toEqual([{ type: 'buyRejected', slot: 5, reason: 'cooldown' }]);
-    expect(slotStatus(5, used, 50 + SURGE_CD)).toBe('affordable');
+    expect(slotStatus(6, used, 50 + SURGE_CD - 1)).toBe('cooldown');
+    expect(buy(used, 6, 50 + SURGE_CD - 1).events).toEqual([{ type: 'buyRejected', slot: 6, reason: 'cooldown' }]);
+    expect(slotStatus(6, used, 50 + SURGE_CD)).toBe('affordable');
   });
 
   it('the two cooldowns are independent and weapons have none', () => {
-    const e = buy(rich(), 4, 10).economy;
-    expect(slotStatus(5, e, 11)).toBe('affordable');
+    const e = buy(rich(), 5, 10).economy;
+    expect(slotStatus(6, e, 11)).toBe('affordable');
     expect(slotStatus(2, e, 11)).toBe('affordable');
   });
 
   it('a slot status without a tick ignores the cooldown (affordability checks)', () => {
-    const e = buy(rich(), 4, 10).economy;
-    expect(slotStatus(4, e)).toBe('affordable');
+    const e = buy(rich(), 5, 10).economy;
+    expect(slotStatus(5, e)).toBe('affordable');
   });
 
   // Property: two successful blocker or surge purchases are never closer than the cooldown.
   it('Property: purchases of the same item are always at least its cooldown apart', () => {
     fc.assert(
       fc.property(
-        fc.array(fc.record({ gap: fc.integer({ min: 0, max: 2000 }), slot: fc.constantFrom(4 as const, 5 as const) }), { maxLength: 30 }),
+        fc.array(fc.record({ gap: fc.integer({ min: 0, max: 2000 }), slot: fc.constantFrom(5 as const, 6 as const) }), { maxLength: 30 }),
         (presses) => {
           let e = rich();
           let tick = 0;
-          const last: Record<4 | 5, number | null> = { 4: null, 5: null };
+          const last: Record<5 | 6, number | null> = { 5: null, 6: null };
           for (const p of presses) {
             tick += p.gap;
             // The surge is used up between presses, so only the cooldown can block it.
@@ -66,7 +66,7 @@ describe('item cooldowns', () => {
             const r = buy(e, p.slot, tick);
             if (r.events.some((ev) => ev.type === 'itemBought')) {
               const prev = last[p.slot];
-              if (prev !== null) expect(tick - prev).toBeGreaterThanOrEqual(p.slot === 4 ? BLOCKER_CD : SURGE_CD);
+              if (prev !== null) expect(tick - prev).toBeGreaterThanOrEqual(p.slot === 5 ? BLOCKER_CD : SURGE_CD);
               last[p.slot] = tick;
             }
             e = r.economy;

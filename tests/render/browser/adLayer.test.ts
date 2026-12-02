@@ -14,7 +14,7 @@ import { loadRepoFiles } from '../../helpers/repo';
 const balance = resolveAdBalance();
 const ad = (id: number, over: Partial<Ad> = {}): Ad => ({
   id, kind: 'clutter', pattern: 'plain', rect: { x: 10 * id, y: 20, w: 300, h: 180 }, openTick: 0,
-  copy: 0, laneCover: false, stage: 'main', corner: null, closeAt: null, jumps: 0, ...over,
+  copy: 0, laneCover: false, stage: 'main', corner: null, closeAt: null, jumps: 0, damage: 0, burnUntilTick: null, ...over,
 });
 const stateWith = (b: AdBalance, ads: Ad[], tick: number): GameState =>
   ({ tick, ads: { balance: b, nextId: 99, ads, connectedTick: 0, openedFirstClutter: true } }) as unknown as GameState;

@@ -160,6 +160,42 @@
   --c-pumpkin-leaf-autumn: #e8892c;
   --c-pumpkin-vein-autumn: #9c4f14;
   --c-pumpkin-vine: #6f9f3a;
+  /* ---- Result_Screen lose window: a witch's cauldron on a swampy night ------------------------ */
+  --c-result-lost-title-from: #3b1458;
+  --c-result-lost-title-to: #2f7d3f;
+  --c-result-swamp-top: #170c26;
+  --c-result-swamp-bottom: #050807;
+  --c-result-swamp-fog: rgba(120, 255, 110, 0.1);
+  --c-result-swamp-text: #e4f5dc;
+  --c-result-swamp-muted: #93a88b;
+  --c-result-swamp-edge: #3d5c2e;
+  --c-result-swamp-card: rgba(255, 255, 255, 0.05);
+  --c-result-brew-light: rgba(140, 255, 100, 0.22);
+  --c-result-lost-fill: #7ddc4a;
+  --c-result-lost-fill-shine: #c6ff7a;
+  --c-result-lost-value: #a6ff6b;
+  --c-result-lost-file: #ff6b5e;
+  --c-lettering-green: #9be15d;
+  --c-lettering-green-deep: #3f6b1c;
+  --c-lettering-night: #14051f;
+  --c-lettering-lilac: #efe4ff;
+  --c-lettering-lilac-glow: rgba(140, 255, 120, 0.55);
+  --c-cauldron-iron: #1c1626;
+  --c-cauldron-iron-edge: #050308;
+  --c-cauldron-rim: #2b2238;
+  --c-cauldron-shine: rgba(190, 170, 230, 0.35);
+  --c-cauldron-brew: #6fd13a;
+  --c-cauldron-brew-light: #b8ff7a;
+  --c-cauldron-brew-dark: #2f6b17;
+  --c-cauldron-glow: rgba(150, 255, 100, 0.14);
+  --c-cauldron-halo: rgba(120, 255, 90, 0.4);
+  --c-cauldron-steam: rgba(170, 255, 150, 0.45);
+  --c-cauldron-flame: #ff7a1a;
+  --c-cauldron-flame-core: #ffd23f;
+  --c-cauldron-log: #5a3820;
+  --c-cauldron-log-edge: #2a170b;
+  --c-cauldron-cord: #d8cfb4;
+  --c-cauldron-cord-shadow: #0a0a0a;
 
   /* ---- Lose static ("NO CARRIER") ------------------------------------------------------------ */
   --c-static-light: #d8d8d8;
@@ -264,6 +300,8 @@
   --c-cctv-osd-outline: #000000;
   --c-cctv-rec: #ff2a2a;
   --c-cctv-motion: #ffe14a;
+  /* Shop tray power-up slots (pop-up blocker, surge protector), apart from the weapons. */
+  --c-shop-item: #9cff3c;
 
   /* ---- Dialer progress view ---------------------------------------------------------------- */
   --c-dialer-line: #404040;
@@ -317,6 +355,72 @@
   --c-note-shadow: rgba(0, 0, 0, 0.45);
   --c-note-pin: #c8261e;
   --c-note-pin-shine: #ff8a7a;
+
+  /* ---- Survival_Guide (src/ui/survivalGuide.ts): the tutorial before the first dial ---------- */
+  /* The window reuses the win window's night (--c-result-night-*), the pumpkin, the ghost and the
+     win lettering. These are the parts that have no token yet. */
+  --c-guide-backdrop: rgba(7, 4, 12, 0.6);
+  --c-guide-card: #120820;
+  --c-guide-name-glow: rgba(255, 179, 71, 0.5);
+  --c-guide-icon-outline: rgba(241, 233, 255, 0.8);
+  --c-guide-moon-crater: #cfc277;
+  --c-guide-web: rgba(241, 233, 255, 0.32);
+  --c-guide-spider-eye: #ff3b3b;
+  --c-guide-grave: #0b0614;
+  --c-guide-grave-fog: rgba(190, 160, 255, 0.07);
+  --c-guide-grave-text: #2c1c40;
+  --c-guide-cctv-top: #1a2620;
+  --c-guide-key: #ece7da;
+  --c-guide-kb: #29d3ff;
+  --c-guide-kb-light: #37ffff;
+  --c-guide-kb-dark: #197f99;
+  /* Mini browser in the mission diagram. */
+  --c-guide-page-line: #aaaaaa;
+  --c-guide-page-bar: #2a2a8a;
+  --c-guide-fake-button: #25a62d;
+  --c-guide-fake-button-edge: #0d6b12;
+  --c-guide-ad: #fffb9a;
+  --c-guide-ad-text: #d01010;
+  /* Weapon icons, in the colours of the placeholder weapons (src/render/sprites/entities.ts). */
+  --c-guide-metal: #8f949a;
+  --c-guide-hammer-handle: #8b5a2b;
+  --c-guide-hammer-grip: #53361a;
+  --c-guide-saw-blade: #a9aeb4;
+  --c-guide-saw-body: #c0c4c8;
+  --c-guide-saw-dark: #737678;
+  --c-guide-flamer-tank: #c8452a;
+  --c-guide-flamer-dark: #782919;
+  --c-guide-flamer-pilot: #ffb020;
+  --c-guide-gun-body: #3d4a3a;
+  --c-guide-gun-dark: #252c23;
+  /* The zombie peeking past the window: the default zombie's palette (assets/sprites/default). */
+  --c-guide-zombie-skin-light: #8fd47f;
+  --c-guide-zombie-skin: #5fae5a;
+  --c-guide-zombie-skin-dark: #3f8540;
+  --c-guide-zombie-line: #2f6b2f;
+  --c-guide-zombie-finger: #6fbf66;
+  --c-guide-zombie-nail: #c9c3a4;
+  --c-guide-zombie-stitch: #2a4a28;
+  --c-guide-zombie-hood-light: #5fb3bd;
+  --c-guide-zombie-hood: #3a8a96;
+  --c-guide-zombie-hood-dark: #235e68;
+  --c-guide-zombie-hood-inside: #163e46;
+  --c-guide-zombie-spike-light: #b07ab2;
+  --c-guide-zombie-spike-dark: #6e4470;
+  --c-guide-zombie-eye: #f3eed6;
+  --c-guide-zombie-eye-shade: #c9c3a4;
+  --c-guide-zombie-pupil: #1a1a1a;
+  --c-guide-zombie-vein: #c0485a;
+  --c-guide-zombie-brow: #5b3f2e;
+  --c-guide-zombie-mouth: #3a1a1f;
+  --c-guide-zombie-tongue: #a83a4a;
+  --c-guide-zombie-tooth: #fffbe8;
+  /* "Let's roll": the lime of the shop's power-up slots (--c-shop-item) with its own bevel. */
+  --c-guide-roll-light: #e9ffd2;
+  --c-guide-roll-mid: #c8ff8a;
+  --c-guide-roll-dark: #5c9a22;
+  --c-guide-roll-text: #0a1f00;
+  --c-guide-roll-glow: rgba(156, 255, 60, 0.55);
 
   --font-ui: Tahoma, Verdana, sans-serif;
   --font-ui-size: 12px;

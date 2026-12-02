@@ -30,6 +30,8 @@ function ad(id: number, kind: AdKind): Ad {
     corner: null,
     closeAt: null,
     jumps: 0,
+    damage: 0,
+    burnUntilTick: null,
   };
 }
 

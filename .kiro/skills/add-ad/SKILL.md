@@ -92,6 +92,19 @@ usually needs steps 1–2 and 3.2–3.3 only; a new kind touches every step.
    - Does it count toward the Ad_Cap? Then count it in `clutterCount` (`openAd.ts`).
    All three check `kind === 'clutter'` today, so a new kind is left out unless you add it.
 
+## 4b. Weapons and armour (popup-weapons spec)
+- Weapons can only break a Plain_Ad (`isPlainAd` in `src/game/ads/adDamage.ts`: clutter or
+  interrupter with the `plain` pattern). Every other pattern and kind is armoured: weapon hits
+  emit `adDeflected` and the player must close it with the mouse pointer. A new pattern is
+  armoured by default; say so in its design row, or change `isPlainAd` and its test.
+- `Ad.damage` and `Ad.burnUntilTick` start at 0 and `null` in `openAd`. Keep them out of
+  `adSignature`, so damage never rebuilds the Ad's DOM.
+- Weapons never press controls: `adInputSystem` ignores `adClick` while a weapon is in hand.
+  A bot or test that clicks a control sends `{ type: 'holster' }` first (`pointerClick` in
+  `tests/helpers/bots.ts`).
+- A new modal kind that blocks the page should shield what is behind it in `adTargetAt` and
+  `isShielded`, like the interrupter.
+
 ## 5. DOM: `src/render/browser/adDom.ts`
 
 1. `buildAd` draws one element per control with `data-control` set to the `AdControl`; the

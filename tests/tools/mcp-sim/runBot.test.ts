@@ -18,7 +18,8 @@ const overridesArb: fc.Arbitrary<BalanceOverrides> = fc.oneof(
   }),
 );
 
-const PLAYER_TYPES = new Set(['startDownload', 'hammer', 'adClick', 'adHover', 'lanePointer', 'buy', 'switchWeapon']);
+// popup-weapons Req 14.1: bots put the weapon away before a pop-up click and take it back to hunt.
+const PLAYER_TYPES = new Set(['startDownload', 'hammer', 'adClick', 'adHover', 'lanePointer', 'buy', 'switchWeapon', 'equipWeapon', 'holster']);
 
 describe('runBot', () => {
   it('Property 1: bot runs are deterministic', () => {

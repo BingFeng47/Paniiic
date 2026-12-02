@@ -48,11 +48,12 @@ and after 10 seconds it hatches a zombie. A damaged modem also downloads slower.
 
 | Action | Control |
 |---|---|
-| Hammer a zombie, close an ad | Click |
-| Saw, flamethrower | Hold (and drag the flamethrower) |
+| Hammer a zombie or a plain pop-up | Click |
+| Saw, flamethrower, machine gun | Hold (and drag the flamethrower), on zombies or plain pop-ups |
+| Put the weapon away for the mouse pointer (to close tricky pop-ups) | Right-click or `Esc` |
 | Collect dropped KB | Move the cursor over the packet |
-| Buy from the shop | Click a slot, or press `1`–`5` |
-| Switch weapon | `Q` / `E` or the mouse wheel |
+| Buy from the shop | Click a slot, or press `1`–`6` (`5` pop-up blocker, `6` surge protector) |
+| Switch weapon, or take it back in hand | `1` `2` `3` `4`, `Q` / `E` or the mouse wheel |
 
 ### What's in a run
 

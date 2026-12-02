@@ -14,7 +14,7 @@ import type { RunStats } from '../../src/game/stats';
 import { step } from '../../src/game/step';
 import { createGameSystems, type GameSystemOverrides } from '../../src/game/systems';
 import type { GameEvent, GameState, InputCommand } from '../../src/game/types';
-import { killerBot } from '../helpers/bots';
+import { killerBot, pointerClick } from '../helpers/bots';
 import { FAST_CORE } from '../helpers/lane';
 
 // ---------------------------------------------------------------------------------------------
@@ -108,9 +108,9 @@ function botFor(spec: BotSpec): (s: GameState) => readonly InputCommand[] {
       const mistake = spec.mistakes.length > 0 && spec.mistakes[decision % spec.mistakes.length];
       decision += 1;
       const cmd = adCommand(ads[ads.length - 1], mistake);
-      if (cmd !== null) cmds.push(cmd);
+      if (cmd !== null) cmds.push(...pointerClick(s, cmd)); // popup-weapons Req 2.1
     }
-    if (blockers.has(next)) cmds.push({ type: 'buy', slot: 4 });
+    if (blockers.has(next)) cmds.push({ type: 'buy', slot: 5 }); // the pop-up blocker
     return cmds;
   };
 }

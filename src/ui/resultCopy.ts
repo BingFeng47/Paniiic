@@ -63,6 +63,15 @@ export const RESULT_COPY = {
     staticText: 'NO CARRIER',
     windowTitle: 'Connection Terminated',
     message: 'The connection was terminated by the remote computer.',
+    /**
+     * The lose headline under the dry message: two lines of caps, the cauldron, then the script
+     * punchline. Screen readers get the parts joined by single spaces.
+     */
+    headline: {
+      double: 'Double, double,',
+      toil: 'toil and trouble...',
+      struggle: 'my dial-up connection is a struggle',
+    },
     file: 'SKELETON_DATING_SIM.EXE',
     fileNote: 'Estimated time left: forever',
   },

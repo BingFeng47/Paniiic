@@ -4,10 +4,11 @@
 // Each slot shows its key as a boxed key cap on the first line, apart from the price on the
 // second line, so "1" and "30 KB" never read as "130 KB" (playtest 25 Nov).
 //
-// - Slots 1–3 and 6 are weapons. The main button equips the weapon when owned, else buys it. Below it
+// - Slots 1–4 are weapons. The main button equips the weapon when owned, else buys it. Below it
 //   a separate upgrade button buys the weapon's upgrade (Shift + key on the keyboard). The
 //   upgrade button shows only once the weapon is owned.
-// - Slots 4–5 are one-use items: one button that buys.
+// - Slots 5–6 are one-use power-ups: one button that buys. Their box is lime (`is-item`), so
+//   they read apart from the weapons.
 import { h } from '../core/h';
 import {
   maxFuel,
@@ -35,7 +36,7 @@ const UPGRADE_OF: Readonly<Record<WeaponSlot, 'heavyHead' | 'highRpm' | 'bigTank
   1: 'heavyHead',
   2: 'highRpm',
   3: 'bigTank',
-  6: 'cal50',
+  4: 'cal50',
 };
 
 export interface UpgradeView {
@@ -76,7 +77,8 @@ export function slotView(slot: ShopSlot, e: EconomyState, tick = 0): SlotView {
       // The slot's next item is the weapon itself (the hammer is always owned).
       return { key, name, line: price(e, weapon as ItemId), status: slotStatus(slot, e), isWeapon: true, active: false, upgrade: null };
     }
-    const active = e.active === weapon;
+    // Nothing is in hand while the weapon is put away (popup-weapons Req 1.8).
+    const active = !e.holstered && e.active === weapon;
     const up = UPGRADE_OF[slot];
     const upOwned = e.owned.includes(up);
     const upgrade: UpgradeView = {
@@ -179,7 +181,7 @@ export function createShopTray(send: TraySender): ShopTray {
     }
     const root = h(
       'div',
-      { className: `shop-slot${isWeaponSlot(slot) ? ' is-weapon' : ''}`, attrs: { 'data-slot': String(slot) } },
+      { className: `shop-slot ${isWeaponSlot(slot) ? 'is-weapon' : 'is-item'}`, attrs: { 'data-slot': String(slot) } },
       main,
       ...(upgrade === null ? [] : [upgrade]),
       // The fuel gauge lives in the flamethrower slot.

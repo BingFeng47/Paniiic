@@ -235,8 +235,9 @@ describe('createSession', () => {
   // Milestone 4 (browser front) added the Browser_View factory and the four Ad_Systems, so this
   // test was updated on purpose (approved exception to Req 14.4). player-guide task 4.1 added
   // the Hint_View factory as the third view. juice-and-endings task 3.3 added the Juice_View fourth.
-  it('registry lists the lane, browser, hint and juice view factories, the lane systems with weapons, the ad systems, then the wallet (Req 9.5, 14.2, economy Req 13.5, decision D14)', () => {
-    expect(SESSION_REGISTRY.views).toHaveLength(4);
+  it('registry lists the lane, browser, hint, juice and weapon overlay view factories, the lane systems with weapons, the ad systems, then the wallet (Req 9.5, 14.2, economy Req 13.5, decision D14)', () => {
+    // popup-weapons Req 10.1 added the Weapon_Overlay as the fifth view.
+    expect(SESSION_REGISTRY.views).toHaveLength(5);
     for (const factory of SESSION_REGISTRY.views) {
       const view = factory();
       expect(typeof view.mount).toBe('function');

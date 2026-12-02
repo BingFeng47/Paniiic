@@ -12,7 +12,8 @@ defaults when storage is missing or holds bad data.
 
 When a Run ends, the desktop shows a result screen. A win shows the completed download, a
 handshake chime, the pumpkin banner "You're safe for now, but not forever" and the file `funny_cats_1998.avi`. A loss shows a
-modem screech, static, a "Connection terminated" dialog and the frozen file
+modem screech, static, a "Connection terminated" dialog with the cauldron banner "Double, double,
+toil and trouble... my dial-up connection is a struggle" and the frozen file
 `SKELETON_DATING_SIM.EXE`. Closing the result screen leaves the player on the idle desktop, ready
 to dial again. These endings follow `docs/game-design.md` section 3, chapter 7, and section 1,
 step 5.
@@ -292,7 +293,8 @@ what I lost, so that losing is funny instead of flat.
 2. WHEN the `lost` Result_Screen has been open for the lose reveal time in the Result_Script, THE
    Result_Screen SHALL end the static effect and show a "Connection terminated" dialog with the
    text "The connection was terminated by the remote computer.", a download bar frozen at the
-   Final_State download percentage, the frozen file `SKELETON_DATING_SIM.EXE`, the run statistics
+   Final_State download percentage, the headline "Double, double, toil and trouble... my dial-up
+   connection is a struggle", the frozen file `SKELETON_DATING_SIM.EXE`, the run statistics
    and the Back_Button.
 3. THE Result_Script SHALL set the lose reveal time to 1,500 ms.
 

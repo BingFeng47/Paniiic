@@ -13,7 +13,7 @@ import { createRun } from '../../../src/game/state';
 import { step } from '../../../src/game/step';
 import { createGameSystems, type GameSystemOverrides } from '../../../src/game/systems';
 import type { GameEvent, GameState, InputCommand } from '../../../src/game/types';
-import { killerBot, type Bot } from '../../helpers/bots';
+import { killerBot, pointerClick, type Bot } from '../../helpers/bots';
 import { FAST_CORE } from '../../helpers/lane';
 
 // ---------------------------------------------------------------------------------------------
@@ -114,7 +114,7 @@ function botFor(spec: RunSpec): Bot {
     const cmds: InputCommand[] = [...killer(s)];
     const ads = s.ads?.ads ?? [];
     for (const c of byTick.get(s.tick + 1) ?? []) {
-      if (ads.length > 0) cmds.push({ type: 'adClick', adId: ads[c.index % ads.length].id, control: c.control });
+      if (ads.length > 0) cmds.push(...pointerClick(s, { type: 'adClick', adId: ads[c.index % ads.length].id, control: c.control }));
     }
     return cmds;
   };

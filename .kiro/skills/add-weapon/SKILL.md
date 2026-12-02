@@ -10,7 +10,8 @@ Replace them with the real names. Each step names the file and the symbol to cha
 
 ## 0. Before writing code
 
-- `docs/game-design.md` section 6 is the source of truth: five shop slots, hotkeys 1–5, one
+- `docs/game-design.md` section 6 is the source of truth: six shop slots, hotkeys 1–6 (weapons
+  in 1–4, the lime power-ups in 5–6), one
   upgrade level per weapon. A new weapon or slot changes the design. Ask the team first, then
   add its row (cost, how it works, upgrade) to section 6.
 - Read `.kiro/steering/game-balance.md`, `.kiro/steering/sprites.md` and
@@ -49,8 +50,11 @@ Replace them with the real names. Each step names the file and the symbol to cha
    cycle through it, and add it to `SLOT_WEAPON` in `src/ui/weaponControls.ts` so its key
    equips it (`equipWeapon`) and Shift + key buys its upgrade.
 4. `createEconomyState`: initial values for any new state fields.
-5. `ShopSlot` in `economyTypes.ts` and `slotForKey` in `src/render/laneView.ts` only cover
-   1–5. A sixth slot is a design change.
+5. `ShopSlot` in `economyTypes.ts` and `slotForKey` in `src/render/laneView.ts` cover 1–6:
+   weapons in 1–4 (`SLOT_WEAPON` in `src/ui/weaponControls.ts`), power-ups in 5–6 (the
+   `is-item` lime boxes in the tray). Weapons stay together, so a fifth weapon moves the
+   power-ups up. A seventh slot is a design change. The bots buy by slot number
+   (`BUY_ORDER` in `tools/mcp-sim/src/policies.ts`), so renumber it too.
 
 ## 4. Firing rule: `src/game/economy/weapons.ts`
 
@@ -77,6 +81,22 @@ Replace them with the real names. Each step names the file and the symbol to cha
 2. The cursor draw picks the `SpriteEntity` from `economy.active`; add the new weapon there.
 3. Pointer input sends `lanePointer` commands for hold weapons; only the hammer sends clicks.
    Rendering only reads state and sends commands.
+
+## 6b. Browser front (popup-weapons spec)
+Every weapon also works on the pop-ups. A new weapon must decide what it does there.
+1. `src/game/economy/adWeapons.ts`: add a branch for the `ads` Front (`frontOf(e)`), aiming with
+   `adTargetAt` (one target) or `adsInCone` (an area), and hit with `strikeAd(ads, ctx, ad,
+   'nailgun', amount, point, adHpOf(lane))`. `strikeAd` already handles armour (`adDeflected`),
+   damage (`adHit`) and breaking (`adDestroyed`, reward, interrupter pause source). Share the
+   weapon's resources with the lane branch in `weapons.ts`; the lane wins when both are down.
+2. Nothing fires while `e.holstered` (pointer mode). `frontOf` returns null then.
+3. `src/render/weaponCursor.ts`: `weaponFiring(e, front)` and `drawWeaponCursor` draw the cursor
+   on both fronts. `src/render/weaponOverlay.ts` steps the weapon's own effects for the browser
+   front; a hit-scan weapon's events carry `front: 'ads'` there, like `gunFired`.
+4. `src/render/browser/adDamage.ts`: add the weapon's mark to `stepAdDamage` and `drawAdMarks`
+   (the `switch (e.weapon)` is exhaustive, so typecheck lists it).
+5. Tests: an example in `tests/game/economy/adWeapons.test.ts` (hits to break a 6 HP pop-up) and
+   the properties in `tests/game/economy/popupWeaponsProperties.test.ts` must still pass.
 
 ## 7. HUD copy: `src/ui/economyCopy.ts` and `src/ui/shopTray.ts`
 

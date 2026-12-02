@@ -22,7 +22,7 @@ export const ECONOMY_COPY = {
     cal50: '.50 CAL HMG',
   } satisfies Record<ItemId, string>,
   /** Slot names once everything in them is owned. */
-  ownedSlotNames: { 1: 'HAMMER+', 2: 'E-SAW+', 3: 'FLAMER+', 6: 'M-GUN+' } as const,
+  ownedSlotNames: { 1: 'HAMMER+', 2: 'E-SAW+', 3: 'FLAMER+', 4: 'M-GUN+' } as const,
   /** Weapon slot second line: the weapon in the hand, or an owned one a key press away. */
   inHand: 'IN HAND',
   stowed: 'READY',

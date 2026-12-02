@@ -9,6 +9,7 @@ import { SHUTDOWN_COPY } from '../src/scenes/shutdown/shutdownScript';
 import { OPTIONS_COPY, TITLE_COPY } from '../src/scenes/title/titleCopy';
 import { LANE_COPY } from '../src/ui/laneCopy';
 import { RESULT_COPY } from '../src/ui/resultCopy';
+import { SURVIVAL_GUIDE_COPY } from '../src/ui/survivalGuideCopy';
 import { loadRepoFiles, stripComments, type RepoFiles } from './helpers/repo';
 
 /** Real product, company and brand names that must never appear in game text (design.md). */
@@ -64,6 +65,7 @@ const COPY_TABLES = {
   TITLE_COPY,
   OPTIONS_COPY,
   RESULT_COPY,
+  SURVIVAL_GUIDE_COPY,
 } as const;
 
 let repo: RepoFiles;

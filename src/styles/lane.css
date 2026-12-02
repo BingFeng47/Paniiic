@@ -37,6 +37,11 @@
   user-select: none;
 }
 
+/* Weapon put away (popup-weapons Req 1.8): the normal mouse pointer, no weapon drawn. */
+.lane-view.is-holstered .lane-canvas {
+  cursor: default;
+}
+
 /* ---- CCTV OSD (lane-cctv Req 2, 7.3) --------------------------------------------------------- */
 .cctv-osd {
   position: absolute;
@@ -356,6 +361,19 @@
 }
 .shop-slot.is-active .shop-key {
   background: var(--c-cctv-motion);
+}
+/* Power-ups (slots 5–6: pop-up blocker, surge protector) get a lime box, key cap and name, so
+ * they read apart from the weapons in 1–4. The box stays lime when affordable; the price line
+ * still turns yellow like every slot the player can buy. */
+.shop-slot.is-item,
+.shop-slot.is-item.is-affordable {
+  border-color: var(--c-shop-item);
+}
+.shop-slot.is-item .shop-key {
+  background: var(--c-shop-item);
+}
+.shop-slot.is-item .shop-slot-name {
+  color: var(--c-shop-item);
 }
 /* The fuel strip sits on the flamethrower slot's top edge, so it adds no height and covers no text. */
 .shop-fuel {

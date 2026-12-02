@@ -8,7 +8,8 @@ Source of truth for the game. Numbers are starting values; tuning happens in
 **Objective:** get online and download `HOMEWORK.ZIP` before the zombies wreck the modem.
 
 1. **Title screen (theme song, Play game, Hall of Fame, Options) → BIOS → splash → desktop.** The page opens
-   straight on the title screen; the theme starts on the first click or key press. Always played,
+   straight on the title screen, a stormy night with drifting clouds and a lightning strike every
+   2–3 s behind the title; the theme starts on the first click or key press. Always played,
    never skipped. During the boot or the desktop, the monitor's power button opens a dimmed
    "Return to the main menu?" confirm that pauses everything until answered. A sticky note on the desktop states the objective.
 2. **Dial-up.** The player opens the dial-up connection. Dialing and the handshake take a fixed
@@ -49,7 +50,7 @@ hook to 2.5 s in plot turn 2.
 | 4 | Midpoint | 1:30–1:55 | Bar crosses 50% (about 1:30). 2 seconds of calm (natural shop moment), then the biggest ad cluster so far. | **Tank** joins (4 HP). The saw becomes clearly worth buying. A tank at the modem hits for 10 every 2 s, and its first hit fires a pop-up burst. Ads now let out fast zombies. |
 | 5 | Pinch 2 | 1:55–2:25 | Interrupters and fake buttons together. More clutter covers the lane. The ✕ on an interrupter runs away from the cursor. | **Ranged** zombie joins. All types active. Flamethrower earns its keep. Corruption overlay creeps in. |
 | 6 | Plot turn 2 | 2:25–2:50 | Ad storm. One last interrupter at 90%. | **Boss** rises from the manhole when the download reaches 75% (about 2:12, late in pinch 2) and reaches the modem in plot turn 2, before the end. Zombie flood: a default zombie every 2.5 s. Fast, tank and ranged zombies come less often than in pinch 2 (every 8, 16 and 20 s). Integrity critical. Screen shake and crack overlay at maximum. |
-| 7 | Resolution | about 3:00 | **Win:** bar hits 100%, handshake chime, the pumpkin banner "You're safe for now, but not forever", file revealed as `funny_cats_1998.avi`. | **Lose:** integrity 0, modem screech, static, "Connection terminated" dialog, frozen file `SKELETON_DATING_SIM.EXE`. |
+| 7 | Resolution | about 3:00 | **Win:** bar hits 100%, handshake chime, the pumpkin banner "You're safe for now, but not forever", file revealed as `funny_cats_1998.avi`. | **Lose:** integrity 0, modem screech, static, "Connection terminated" dialog with the cauldron banner "Double, double, toil and trouble... my dial-up connection is a struggle", frozen file `SKELETON_DATING_SIM.EXE`. |
 
 The download needs **135 seconds** of un-paused progress at full speed (0.74% per second). Full
 speed needs a healthy modem and no open clutter ads (section 7). Interrupters, slowdowns and
@@ -73,7 +74,7 @@ again and again until it is killed**. It lands its first hit on arrival, then on
 
 | Mob | Role | HP | Speed | Hit damage | Hit every | Drop | Behaviour |
 |---|---|---|---|---|---|---|---|
-| default | Teaches the basics | 5 (3 hammer hits) | slow | 4 | 1.5 s | 3 KB | Shambling crawler. |
+| default | Teaches the basics | 5 (3 hammer hits) | slow | 4 | 1.5 s | 5 KB | Shambling crawler. |
 | fast | Tests tracking | 3 (2 hammer hits) | fast | 3 | 1 s | 4 KB | Small and quick. Joins in pinch 1. |
 | tank | Needs the saw | 6 | very slow | 10 | 2 s | 12 KB | Its first modem hit also fires a pop-up burst. Joins at the midpoint. |
 | ranged | Punishes ignoring the lane | 4 | slow, then stops | 5 per glob | 3 s (spit) | 8 KB | Stops at mid-lane and spits a glob along the line every 3 s. Never walks to the modem. A glob dies to one hammer hit and drops nothing. Joins in pinch 2. |
@@ -90,8 +91,22 @@ Drops and speeds are starting values; `src/game/balance/` holds the tuned number
   kill in the chain shows "COMBO xN" on the CCTV display and gives +1 KB. Globs don't count.
 - **Shop tray** in the lane HUD. Each slot shows its key as a boxed key cap, apart from the
   price. Buying does **not** pause the game.
-- **Switching weapons:** press **1 / 2 / 3 / 6** (or click the weapon's slot) to take the hammer,
+- **Switching weapons:** press **1 / 2 / 3 / 4** (or click the weapon's slot) to take the hammer,
   saw, flamethrower or machine gun in hand, back and forth at any time. Q/E and the mouse wheel still cycle.
+- **Pointer mode:** right-click once or press **Esc** to put the weapon away and get the normal
+  mouse pointer, on both fronts. Weapons never press pop-up buttons, so tricky pop-ups and fake
+  buttons are closed in pointer mode. While the weapon is put away, clicking a zombie does
+  nothing. 1 / 2 / 3 / 4, Q/E, the wheel, a tray slot or buying a weapon takes one back in hand.
+- **Weapons on pop-ups:** every weapon also works on the browser front, drawn there with the same
+  cursor and effects as on the lane. A plain pop-up (clutter or interrupter with the plain ✕)
+  has the tank's HP (6) and breaks: 3 hammer hits (2 with the heavy head), under 1 s of saw,
+  about 2 s of flame with burning after, 6 bullets (3 with the .50 cal). Each weapon leaves its
+  own marks: the hammer cracks it, the saw cuts lines into it, the flame lights its corners and
+  slowly chars it, and bullets punch holes whose rims glow orange and cool to burnt rings. There
+  is no health bar. A broken pop-up shatters into pieces with a puff of smoke and the sound of
+  breaking glass. It pays +3 KB like a closed one, counts as closed for the score, and a broken
+  interrupter resumes the download. The hammer cooldown, the fuel and the gun's fire rate are
+  shared by both fronts; with the button down on both, the lane wins.
 - **Weapon roles:** the hammer hits hardest per click, the saw is steady damage while held, the
   flamethrower burns crowds but the boss takes only a quarter of its fire damage, the machine gun
   deals the most damage of all and hits the boss 50% harder.
@@ -100,16 +115,17 @@ Drops and speeds are starting values; `src/game/balance/` holds the tuned number
 | Item | Cost | How it works | Upgrade |
 |---|---|---|---|
 | Hammer | free (default) | Click a mob: 2 damage, 0.38 s cooldown. Hardest hit; best on the boss once upgraded. | Heavy head, 30 KB: 3 damage. |
-| Electric saw | 75 KB | Hold on a mob: 7 damage per second. Steady, no clicking; best against tanks. | High RPM, 50 KB: +50% damage. |
-| Flamethrower | 150 KB | Hold and drag: cone deals 3 damage per second to every mob in it, and burning mobs take 1 more per second for 2 s. The boss takes 25% of that. 6 s of fuel; refills while not firing. | Big tank, 60 KB: +50% fuel. |
-| Machine gun | 150 KB | Hold on a mob: 10 bullets per second, 1 damage each (10 per second), 1.5 each on the boss (15 per second). Fires on the press; keeps firing into empty lane. Every bullet: muzzle flash, sparks, gunshot and a shell clink; smoke builds at the muzzle and lingers after a burst. Key 6. | .50 cal HMG, 60 KB: turns it into a heavy machine gun. Double damage per bullet (20 per second, 30 on the boss), same fire rate. Bigger gun, bigger muzzle flash and sparks, a deeper boom and heavier shell clank. |
-| Pop-up blocker | 40 KB, one use, 20 s cooldown | Auto-closes clutter ads for 6 seconds. The only item that helps the browser front. Can't be bought again for 20 s after a purchase (the tray shows "WAIT 12s"). | – |
+| Electric saw | 30 KB | Hold on a mob: 7 damage per second. Steady, no clicking; best against tanks. | High RPM, 50 KB: +50% damage. |
+| Flamethrower | 50 KB | Hold and drag: cone deals 3 damage per second to every mob in it, and burning mobs take 1 more per second for 2 s. The boss takes 25% of that. 6 s of fuel; refills while not firing. | Big tank, 60 KB: +50% fuel. |
+| Machine gun | 50 KB | Hold on a mob: 10 bullets per second, 1 damage each (10 per second), 1.5 each on the boss (15 per second). Fires on the press; keeps firing into empty lane. Every bullet: muzzle flash, sparks, gunshot and a shell clink; smoke builds at the muzzle and lingers after a burst. Key 4. | .50 cal HMG, 60 KB: turns it into a heavy machine gun. Double damage per bullet (20 per second, 30 on the boss), same fire rate. Bigger gun, bigger muzzle flash and sparks, a deeper boom and heavier shell clank. |
+| Pop-up blocker | 30 KB, one use, 20 s cooldown | Auto-closes clutter ads for 6 seconds. The only item that helps the browser front. Can't be bought again for 20 s after a purchase (the tray shows "WAIT 12s"). | – |
 | Surge protector | 50 KB, hold max 1, 20 s cooldown | Switches on at the next modem hit and blocks all modem damage for 5 seconds, that hit included. Can't be bought again for 20 s after a purchase. | – |
 
-Hotkeys: **1 / 2 / 3 / 6** take the hammer, saw, flamethrower or machine gun in hand, or buy the
-weapon if it is not owned yet. **Shift + 1 / 2 / 3 / 6** buy that weapon's upgrade (also the "UPG"
-button under the weapon in the tray, lit yellow when affordable). **4** pop-up blocker, **5** surge
-protector. The machine gun took key 6 so the older keys kept their meaning.
+Hotkeys: **1 / 2 / 3 / 4** take the hammer, saw, flamethrower or machine gun in hand, or buy the
+weapon if it is not owned yet. **Shift + 1 / 2 / 3 / 4** buy that weapon's upgrade (also the "UPG"
+button under the weapon in the tray, lit yellow when affordable). **5** pop-up blocker, **6** surge
+protector. The tray shows the four weapons together in slots 1–4, then the two power-ups in lime
+boxes in slots 5–6, so the two kinds read apart at a glance.
 
 Rough economy target: a player who kills most mobs and closes most ads can buy the saw around
 1:20–1:35 (just before tanks) and the flamethrower around 2:00–2:20. The aim was that a typical
@@ -129,6 +145,11 @@ flamethrower, so the choice still matters before 2:20. We kept the prices on pur
 At most **8 clutter ads** are open at once; a new clutter ad over that limit is skipped.
 Interrupters and fake buttons are never skipped, so a screen full of clutter can't shield the
 download.
+
+**Armour.** Only plain pop-ups can be broken by weapons (section 6). Pop-ups with a tricky close
+pattern and fake buttons are armoured: a weapon hit plays a solid metal ding and does nothing
+else, and the first one shows an "armoured" hint. They must be closed with the mouse pointer.
+Weapons never press pop-up buttons, so a click only counts in pointer mode.
 
 ### Close patterns
 
@@ -154,6 +175,7 @@ control, and a player who has seen it once can close it in about 2 seconds.
 - Open clutter ad → slower download; open for 10 s → a zombie hatches at the manhole.
 - Lane-cover clutter ad → blocks clicks on the lane under it.
 - Damaged modem → slower download (line quality, section 4).
+- Lane weapons → plain pop-ups break (section 6); a broken interrupter resumes the download.
 
 ## 9. Why these rules
 
@@ -169,6 +191,10 @@ control, and a player who has seen it once can close it in about 2 seconds.
 | One correct control per close pattern | Tricky ads waste time but stay fair. Every pattern can be learned once and then beaten quickly. |
 | Fake button also spawns a zombie | Every browser mistake shows up on the lane, which is the core idea of the game. |
 | One upgrade level each | 13 days of build time; the shop must be readable mid-chaos. |
+| Weapons in slots 1–4, power-ups in lime slots 5–6 | Request, 2 Dec: with the machine gun on key 6 the weapons were split by the power-ups. Grouping them puts every weapon key under one hand, and the lime boxes tell the one-use power-ups apart. Replaced "machine gun on 6 so the older keys keep their meaning". |
+| Weapons work on pop-ups, at the tank's HP | Request, 2 Dec: the weapons should feel useful on both fronts, and smashing a pop-up is satisfying. Tying the HP to the tank keeps one number to tune. |
+| Only plain pop-ups break | If weapons broke every pop-up, the close patterns would stop mattering. Armour keeps the tricks: every clutter ad before Pinch 1 (0:55) is plain, and from Pinch 1 on half of the clutter ads and interrupters are plain and half are armoured. It was 1 in 4 plain from Pinch 1 and 1 in 6 or 7 from the Midpoint, which left too many pop-ups the weapons could not break and made the late game hard to play. |
+| Weapons never press pop-up buttons; right-click or Esc for the pointer | A held weapon must never spring a trick button or a fake download by accident. One right-click is the fastest way back to a plain pointer. |
 | Title screen before the BIOS | It sets the mood and gives Options a home. The BIOS, desktop and dial-up still play every time. |
 | Retry dials again without rebooting | A retry after a loss should take seconds. The dial-up and the raid still play in full, so the run is never skipped. Main menu still leads through the full startup. |
 | CCTV feed for the lane | It explains why the player can see the phone line, and it is a strong costume for the Costume Contest. |
@@ -211,8 +237,8 @@ control, and a player who has seen it once can close it in about 2 seconds.
   - first ad: close pop-ups, open ones slow the download and let zombies out
   - first interrupter: this pop-up paused your download
   - first data packet: move over it to grab the KB
-  - first time the player can afford an item: press 1–5 or click to buy
-  - first saw or flamethrower bought: 1–3 switch weapons, what each is good at, Shift+1–3 for upgrades
+  - first time the player can afford an item: press 1–6 or click to buy
+  - first saw, flamethrower or machine gun bought: 1–4 switch weapons, what each is good at, Shift+1–4 for upgrades
   - integrity critical: the modem is dying, defend it
 - A "Show hints" checkbox in Options turns the balloons off. The sticky note always shows.
 

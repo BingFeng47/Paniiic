@@ -7,30 +7,32 @@ import { commandForSlot, slotForCode } from '../../src/ui/weaponControls';
 const withOwned = (owned: ItemId[]) => ({ ...createEconomyState(), owned });
 
 describe('commandForSlot', () => {
-  it('1–3 equip an owned weapon', () => {
-    const e = withOwned(['saw', 'flamethrower']);
+  it('1–4 equip an owned weapon', () => {
+    const e = withOwned(['saw', 'flamethrower', 'machineGun']);
     expect(commandForSlot(1, e, false)).toEqual({ type: 'equipWeapon', weapon: 'hammer' });
     expect(commandForSlot(2, e, false)).toEqual({ type: 'equipWeapon', weapon: 'saw' });
     expect(commandForSlot(3, e, false)).toEqual({ type: 'equipWeapon', weapon: 'flamethrower' });
+    expect(commandForSlot(4, e, false)).toEqual({ type: 'equipWeapon', weapon: 'machineGun' });
   });
 
-  it('1–3 buy a weapon that is not owned yet', () => {
+  it('1–4 buy a weapon that is not owned yet', () => {
     const e = withOwned([]);
     expect(commandForSlot(2, e, false)).toEqual({ type: 'buy', slot: 2 });
     expect(commandForSlot(3, e, false)).toEqual({ type: 'buy', slot: 3 });
+    expect(commandForSlot(4, e, false)).toEqual({ type: 'buy', slot: 4 });
   });
 
   it('the upgrade flag (Shift, upgrade button) always buys the slot', () => {
     const e = withOwned(['saw', 'flamethrower']);
-    for (const slot of [1, 2, 3, 4, 5] as ShopSlot[]) {
+    for (const slot of [1, 2, 3, 4, 5, 6] as ShopSlot[]) {
       expect(commandForSlot(slot, e, true)).toEqual({ type: 'buy', slot });
     }
   });
 
-  it('4–5 always buy; without an economy every slot buys', () => {
-    const e = withOwned(['saw']);
-    expect(commandForSlot(4, e, false)).toEqual({ type: 'buy', slot: 4 });
+  it('5–6 (the power-ups) always buy; without an economy every slot buys', () => {
+    const e = withOwned(['saw', 'machineGun']);
     expect(commandForSlot(5, e, false)).toEqual({ type: 'buy', slot: 5 });
+    expect(commandForSlot(6, e, false)).toEqual({ type: 'buy', slot: 6 });
     expect(commandForSlot(1, undefined, false)).toEqual({ type: 'buy', slot: 1 });
   });
 

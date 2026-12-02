@@ -9,7 +9,7 @@ import { loadRepoFiles } from '../../helpers/repo';
 
 const ad = (over: Partial<Ad> = {}): Ad => ({
   id: 1, kind: 'clutter', pattern: 'plain', rect: { x: 100, y: 50, w: 300, h: 180 }, openTick: 0,
-  copy: 0, laneCover: false, stage: 'main', corner: null, closeAt: null, jumps: 0, ...over,
+  copy: 0, laneCover: false, stage: 'main', corner: null, closeAt: null, jumps: 0, damage: 0, burnUntilTick: null, ...over,
 });
 
 let BROWSER = '';

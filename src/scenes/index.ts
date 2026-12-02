@@ -16,6 +16,7 @@ import { createSettingsStore, type SettingsStore } from '../core/settings';
 import { startFixedLoop } from '../core/fixedLoop';
 import type { LoopStarter, SessionRegistry } from '../dialup/session';
 import { createPowerConfirm } from '../ui/powerConfirm';
+import { createSurvivalGuide } from '../ui/survivalGuide';
 import { createBootScene } from './boot/bootScene';
 import { createDesktopScene } from './desktop/desktopScene';
 import { createPowerOffScene } from './powerOffScene';
@@ -111,6 +112,7 @@ export function buildSceneFactories(deps: ShellDeps): SceneFactories {
         seedSource,
         registry,
         leaderboard, // the same client as the Hall_of_Fame (leaderboard Req 5)
+        survivalGuide: createSurvivalGuide, // the tutorial on the desktop after each boot
         viewPrefs: () => {
           const s = settings.get();
           return { screenShake: s.screenShake, hintsEnabled: s.hintsEnabled }; // Req 7.1, player-guide 4.6

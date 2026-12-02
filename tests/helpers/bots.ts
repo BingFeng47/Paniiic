@@ -31,6 +31,8 @@ export function killerBot(options: KillerBotOptions = {}): Bot {
   return (state) => {
     const cmds: InputCommand[] = [];
     if (state.tick + 1 === downloadTick) cmds.push({ type: 'startDownload' });
+    // After a pointer click on a pop-up the weapon is put away; take it back (popup-weapons Req 1.3).
+    if (state.economy?.holstered === true) cmds.push({ type: 'equipWeapon', weapon: state.economy.active });
     const enemies = state.lane?.enemies ?? [];
     if (enemies.length > 0) {
       const target = enemies.reduce((a, b) => (b.x < a.x || (b.x === a.x && b.id < a.id) ? b : a));
@@ -40,6 +42,16 @@ export function killerBot(options: KillerBotOptions = {}): Bot {
     if (packet !== undefined) cmds.push({ type: 'lanePointer', x: packet.x, y: PACKET_Y, down: false });
     return cmds;
   };
+}
+
+/**
+ * The commands for clicking a pop-up control with the mouse pointer: weapons never press pop-up
+ * controls (popup-weapons Req 2.1), so with a weapon in hand the player right-clicks first.
+ * `holster` runs in the weapon system, before the ad systems, so both land on the same Tick.
+ */
+export function pointerClick(state: GameState, click: InputCommand): InputCommand[] {
+  const e = state.economy;
+  return e !== undefined && !e.holstered ? [{ type: 'holster' }, click] : [click];
 }
 
 export interface RecordOptions extends NewRunOptions {

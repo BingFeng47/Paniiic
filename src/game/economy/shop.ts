@@ -31,7 +31,9 @@ export function createEconomyState(balance: EconomyBalance = DEFAULT_ECONOMY_BAL
     nextPacketId: 1,
     owned: [],
     active: 'hammer',
+    holstered: false,
     pointer: null,
+    adPointer: null,
     sawTarget: null,
     sawCarry: 0,
     fuel: balance.fuelSeconds,
@@ -68,18 +70,18 @@ export function nextItem(slot: ShopSlot, e: EconomyState): ItemId | null {
     case 3:
       return !has('flamethrower') ? 'flamethrower' : has('bigTank') ? null : 'bigTank';
     case 4:
-      return 'blocker';
-    case 5:
-      return 'surge';
-    case 6:
       return !has('machineGun') ? 'machineGun' : has('cal50') ? null : 'cal50';
+    case 5:
+      return 'blocker';
+    case 6:
+      return 'surge';
   }
 }
 
 /** First Tick the slot's one-use item can be bought again; 0 for slots without a cooldown. */
 export function slotReadyTick(slot: ShopSlot, e: EconomyState): number {
-  if (slot === 4) return e.blockerReadyTick;
-  if (slot === 5) return e.surgeReadyTick;
+  if (slot === 5) return e.blockerReadyTick;
+  if (slot === 6) return e.surgeReadyTick;
   return 0;
 }
 
@@ -121,7 +123,7 @@ export function buy(e: EconomyState, slot: ShopSlot, tick: number): ShopResult {
   } else {
     next = { ...next, owned: [...e.owned, item] };
     if (item === 'saw' || item === 'flamethrower' || item === 'machineGun') {
-      next = { ...next, active: item, sawTarget: null, sawCarry: 0, gunTarget: null, gunCarry: 0 };
+      next = { ...next, active: item, holstered: false, sawTarget: null, sawCarry: 0, gunTarget: null, gunCarry: 0 };
       if (item === 'flamethrower') next = { ...next, fuel: maxFuel(next), flameLatched: false };
       events.push({ type: 'weaponSwitched', weapon: item });
     }
@@ -134,23 +136,42 @@ export function ownedWeapons(e: EconomyState): readonly WeaponId[] {
   return WEAPON_ORDER.filter((w) => w === 'hammer' || e.owned.includes(w));
 }
 
-/** Makes `weapon` the Active_Weapon if it is owned and not already active; else no change. */
+/**
+ * Makes `weapon` the Active_Weapon, In_Hand, if it is owned. No change when it is unowned, or
+ * already active and not holstered. Equipping while holstered takes the weapon back in hand,
+ * the same one included (popup-weapons Req 1.3).
+ */
 export function equipWeapon(e: EconomyState, weapon: WeaponId): ShopResult {
-  if (weapon === e.active || !ownedWeapons(e).includes(weapon)) return { economy: e, events: [] };
+  if (!ownedWeapons(e).includes(weapon) || (weapon === e.active && !e.holstered)) return { economy: e, events: [] };
   return {
-    economy: { ...e, active: weapon, sawTarget: null, sawCarry: 0 },
+    economy: { ...e, active: weapon, holstered: false, sawTarget: null, sawCarry: 0 },
     events: [{ type: 'weaponSwitched', weapon }],
   };
 }
-/** Cycles the Active_Weapon over owned weapons, wrapping. Emits nothing with one weapon. */
+/**
+ * Cycles the Active_Weapon over owned weapons, wrapping. Emits nothing with one weapon in hand.
+ * While holstered it takes the next or previous weapon back in hand, or the only one
+ * (popup-weapons Req 1.4).
+ */
 export function switchWeapon(e: EconomyState, direction: 'next' | 'previous'): ShopResult {
   const weapons = ownedWeapons(e);
-  if (weapons.length < 2) return { economy: e, events: [] };
+  if (weapons.length < 2) return e.holstered ? equipWeapon(e, e.active) : { economy: e, events: [] };
   const i = Math.max(0, weapons.indexOf(e.active));
   const step = direction === 'next' ? 1 : -1;
   const weapon = weapons[(i + step + weapons.length) % weapons.length]!;
   return {
-    economy: { ...e, active: weapon, sawTarget: null, sawCarry: 0 },
+    economy: { ...e, active: weapon, holstered: false, sawTarget: null, sawCarry: 0 },
     events: [{ type: 'weaponSwitched', weapon }],
+  };
+}
+/**
+ * Puts the weapon away so the player has the mouse pointer (popup-weapons Req 1.2). Clears the
+ * saw and machine-gun targets. No change while already holstered.
+ */
+export function holster(e: EconomyState): ShopResult {
+  if (e.holstered) return { economy: e, events: [] };
+  return {
+    economy: { ...e, holstered: true, sawTarget: null, sawCarry: 0, gunTarget: null, gunCarry: 0 },
+    events: [{ type: 'weaponHolstered' }],
   };
 }

@@ -192,7 +192,7 @@ describe('combo properties', () => {
   it('Property 3: gained − spent − lost = wallet with combos, pickups, purchases and expiries', () => {
     const arbInput = fc.oneof(
       fc.record({ kind: fc.constant('pick' as const), index: fc.nat(10) }),
-      fc.record({ kind: fc.constant('buy' as const), slot: fc.constantFrom<ShopSlot>(1, 2, 3, 4, 5) }),
+      fc.record({ kind: fc.constant('buy' as const), slot: fc.constantFrom<ShopSlot>(1, 2, 3, 5, 6) }),
     );
     fc.assert(
       fc.property(

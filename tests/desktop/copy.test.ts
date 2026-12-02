@@ -26,9 +26,11 @@ describe('DESKTOP_COPY', () => {
         '\n' +
         'Controls:\n' +
         '  - Click zombies on the phone line to smash them.\n' +
-        '  - Close pop-ups to keep the page clear.\n' +
+        '  - Close pop-ups to keep the page clear. Smash plain ones with any weapon.\n' +
+        '  - Right-click or press Esc to put the weapon away and get the mouse pointer.\n' +
         '  - Click the small grey link to start the download.\n' +
-        '  - Press 1, 2, 3 to switch hammer, saw and flamer. Shift+1-3 buys upgrades.\n' +
+        '  - Press 1, 2, 3, 4 to switch hammer, saw, flamer and M-gun. Shift+1-4 buys upgrades.\n' +
+        '  - Press 5 for the pop-up blocker, 6 for the surge protector.\n' +
         '\n' +
         'Weapons:\n' +
         '  HAMMER  hits hardest, one click at a time.\n' +
