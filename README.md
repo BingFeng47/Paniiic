@@ -247,11 +247,13 @@ docs/         design, roadmap, balance reports, playtest reports, Kiro log
 
 ## Art and audio
 
-All art and audio are original. Audio is synthesized at runtime with the Web Audio API, with
-no samples or recorded music. Sprites are drawn as one SVG per animation frame. Until the
-team's hand-drawn frames land in `assets/sprites/`, the game draws code-generated placeholder
-frames. [`docs/art-list.md`](docs/art-list.md) lists every frame and its status. The font is
-VT323 (SIL Open Font License) via `@fontsource/vt323`.
+All art and audio are generated. Nothing is hand-drawn, and there are no samples or recorded
+music. Audio is synthesized at runtime with the Web Audio API. Sprites are one SVG per
+animation frame. We generated every zombie walk cycle in Kiro, prompting it with the exact
+design for each zombie, and the frames live in `assets/sprites/`. The game generates every
+other frame in code (`src/render/sprites/placeholder.ts`).
+[`docs/art-list.md`](docs/art-list.md) lists every frame and its status. The font is VT323
+(SIL Open Font License) via `@fontsource/vt323`.
 
 No real trademarks are used. Every product and company name in the game is invented.
 
